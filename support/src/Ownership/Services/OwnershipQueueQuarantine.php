@@ -106,7 +106,7 @@ final readonly class OwnershipQueueQuarantine
     }
 
     /**
-     * Requeue an identified quarantine record verbatim without renewing captured command metadata.
+     * Requeue an identified quarantine record with reset payload attempt counters without restoring the captured command.
      *
      * @throws OwnershipViolation When the record or queue cannot support safe raw retry
      * @throws OwnershipConfigurationInvalid When the failed-job provider is incompatible
@@ -128,10 +128,22 @@ final readonly class OwnershipQueueQuarantine
         if ($queue instanceof SyncQueue || method_exists($queue, 'getQueueableOptions')) {
             throw new OwnershipViolation('This queue requires an explicit raw retry integration; its captured command cannot be restored.');
         }
-        $pushed = $queue->pushRaw($failure->payload, $failure->queue);
+        $pushed = $queue->pushRaw($this->resetPayloadAttempts($failure->payload), $failure->queue);
         if ($pushed === null || $pushed === false) {
             throw new OwnershipViolation('The queue did not confirm raw retry; the failed-job record was retained.');
         }
         $failer->forget($id);
+    }
+
+    /** Reset transport-embedded attempt counters without restoring the captured command. */
+    private function resetPayloadAttempts(string $payload): string
+    {
+        $decoded = json_decode($payload, true);
+        if (! is_array($decoded) || ! isset($decoded['attempts']) || $decoded['attempts'] === 0) {
+            return $payload;
+        }
+        $decoded['attempts'] = 0;
+
+        return json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 }

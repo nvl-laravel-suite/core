@@ -8217,6 +8217,42 @@
                     }
                 ],
                 "foreign_keys": []
+            },
+            "membership_matches": {
+                "constant": "MembershipMatches",
+                "legacy": "nvl_taxonomy_membership_matches",
+                "default": "nvl_taxonomy_membership_matches",
+                "columns": {
+                    "id": "string",
+                    "owner_type": "string",
+                    "owner_id": "string",
+                    "taxonomy": "string",
+                    "source": "string",
+                    "proposal": "json",
+                    "mode": "string",
+                    "matched_at": "datetime"
+                },
+                "create_migrations": [
+                    "2026_11_16_120000_nvl_taxonomy_create_membership_matches"
+                ],
+                "keys": [
+                    {
+                        "type": "primary",
+                        "columns": [
+                            "id"
+                        ]
+                    },
+                    {
+                        "type": "unique",
+                        "columns": [
+                            "owner_type",
+                            "owner_id",
+                            "taxonomy",
+                            "source"
+                        ]
+                    }
+                ],
+                "foreign_keys": []
             }
         },
         "migrations": {
@@ -8262,6 +8298,22 @@
                 "create": false,
                 "legacy_checksum": "a55c2e094b3bb284bf32ec9ab12bb9f15069b0cd485dde3ca1e5e615b785a961",
                 "creates": []
+            },
+            "2026_11_16_013940_nvl_taxonomy_add_membership_order": {
+                "name": "2026_11_16_013940_nvl_taxonomy_add_membership_order",
+                "path": "database/migrations/2026_11_16_013940_nvl_taxonomy_add_membership_order.php",
+                "create": false,
+                "legacy_checksum": "33fea316f5edd0f4d383247496a1d0209401df6faa8f5a0e232ca7961085db62",
+                "creates": []
+            },
+            "2026_11_16_120000_nvl_taxonomy_create_membership_matches": {
+                "name": "2026_11_16_120000_nvl_taxonomy_create_membership_matches",
+                "path": "database/migrations/2026_11_16_120000_nvl_taxonomy_create_membership_matches.php",
+                "create": true,
+                "legacy_checksum": "ab9f93bc7304b44384c55e07bc1ca86ff8ee945631e70530beec264d177200f4",
+                "creates": [
+                    "membership_matches"
+                ]
             }
         }
     },

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Nvl\Support\Locales;
 
 use Exception;
-use Illuminate\Config\Repository as Configuration;
 use Illuminate\Contracts\Config\Repository;
 use InvalidArgumentException;
 use Nvl\Support\Contracts\LocaleCatalog;
@@ -45,9 +44,7 @@ final readonly class LocaleCatalogDiagnostics
             $warnings[] = 'nvl-primitives.locales is deprecated; bind LocaleCatalog or configure nvl-core.locales.supported.';
 
             try {
-                $legacyLocales = (new ApplicationLocaleCatalog(new Configuration([
-                    'nvl-primitives' => ['locales' => ['supported' => $legacy]],
-                ])))->supported();
+                $legacyLocales = $this->normalizeLegacyLocales($legacy);
                 sort($legacyLocales);
                 $selectedLocales = $supported;
                 sort($selectedLocales);
@@ -61,5 +58,35 @@ final readonly class LocaleCatalogDiagnostics
         }
 
         return ['errors' => array_values(array_unique($errors)), 'warnings' => $warnings];
+    }
+
+    /**
+     * Normalize deprecated Primitives locales for read-only conflict diagnostics.
+     *
+     * @return list<string>
+     */
+    private function normalizeLegacyLocales(mixed $configured): array
+    {
+        if (! is_array($configured) || $configured === []) {
+            throw new InvalidArgumentException('nvl-primitives.locales.supported must be an array containing at least one locale.');
+        }
+
+        $locales = [];
+
+        foreach ($configured as $locale) {
+            if (! is_string($locale)) {
+                throw new InvalidArgumentException('Every nvl-primitives.locales.supported value must be a string.');
+            }
+
+            $normalized = (new LocaleCode($locale))->value;
+
+            if (in_array($normalized, $locales, true)) {
+                throw new InvalidArgumentException("Duplicate normalized locale [{$normalized}] in nvl-primitives.locales.supported.");
+            }
+
+            $locales[] = $normalized;
+        }
+
+        return $locales;
     }
 }

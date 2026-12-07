@@ -277,3 +277,46 @@ it('accepts unconditional replacement uniqueness', function (): void {
     expect(fn () => SchemaShape::assertCompatible(DB::connection()->getSchemaBuilder(), 'shape_codes', ['code' => 'string'], [['type' => 'unique', 'columns' => ['code', 'name']]]))
         ->toThrow(LogicException::class, 'missing its released unique key on [code, name]');
 });
+
+it('declares taxonomy membership order and membership matches schema identities', function (): void {
+    $manifest = SchemaIdentities::package('taxonomy');
+    $table = $manifest['tables']['membership_matches'] ?? null;
+
+    expect($table)->toBeArray()
+        ->and($table['constant'])->toBe('MembershipMatches')
+        ->and($table['legacy'])->toBe('nvl_taxonomy_membership_matches')
+        ->and($table['default'])->toBe('nvl_taxonomy_membership_matches')
+        ->and($table['create_migrations'])->toBe(['2026_11_16_120000_nvl_taxonomy_create_membership_matches'])
+        ->and($table['foreign_keys'])->toBe([])
+        ->and($manifest['migrations'])->toHaveKeys([
+            '2026_11_16_013940_nvl_taxonomy_add_membership_order',
+            '2026_11_16_120000_nvl_taxonomy_create_membership_matches',
+        ])
+        ->and($manifest['migrations']['2026_11_16_013940_nvl_taxonomy_add_membership_order'])->toMatchArray([
+            'name' => '2026_11_16_013940_nvl_taxonomy_add_membership_order',
+            'path' => 'database/migrations/2026_11_16_013940_nvl_taxonomy_add_membership_order.php',
+            'create' => false,
+            'creates' => [],
+        ])
+        ->and($manifest['migrations']['2026_11_16_120000_nvl_taxonomy_create_membership_matches'])->toMatchArray([
+            'name' => '2026_11_16_120000_nvl_taxonomy_create_membership_matches',
+            'path' => 'database/migrations/2026_11_16_120000_nvl_taxonomy_create_membership_matches.php',
+            'create' => true,
+            'creates' => ['membership_matches'],
+        ]);
+
+    $schema = DB::connection()->getSchemaBuilder();
+    $schema->create('nvl_taxonomy_membership_matches', static function (Blueprint $blueprint): void {
+        $blueprint->uuid('id')->primary();
+        $blueprint->string('owner_type', 100);
+        $blueprint->string('owner_id', 191);
+        $blueprint->string('taxonomy', 64);
+        $blueprint->string('source', 64);
+        $blueprint->json('proposal');
+        $blueprint->string('mode', 16);
+        $blueprint->timestamp('matched_at', 6);
+        $blueprint->unique(['owner_type', 'owner_id', 'taxonomy', 'source'], 'nvl_taxonomy_membership_matches_identity');
+    });
+
+    SchemaShape::assertCompatible($schema, 'nvl_taxonomy_membership_matches', $table['columns'], $table['keys'], $table['foreign_keys']);
+});

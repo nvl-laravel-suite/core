@@ -11,25 +11,25 @@ use Nvl\Support\Contracts\LocaleCatalog;
 /** Supplies content locale defaults from application configuration in standalone Core installs. */
 final readonly class ApplicationLocaleCatalog implements LocaleCatalog
 {
-    /** Create the application-backed catalog with optional legacy configuration support. */
-    public function __construct(private Repository $config, private bool $allowLegacyCatalog = true) {}
+    /** Create the application-backed catalog. */
+    public function __construct(private Repository $config, bool $allowLegacyCatalog = false)
+    {
+        if ($allowLegacyCatalog) {
+            throw new InvalidArgumentException('The retired nvl-primitives.locales catalog is no longer supported; configure nvl-core.locales.supported or bind LocaleCatalog.');
+        }
+    }
 
     /**
-     * Return distinct valid application locales or the transitional legacy catalog.
+     * Return distinct valid application locales from Core or application configuration.
      *
      * @return list<string>
      */
     public function supported(): array
     {
         $canonical = $this->config->get('nvl-core.locales.supported');
-        $legacy = $this->config->get('nvl-primitives.locales.supported');
 
         if ($canonical !== null) {
             return $this->normalizeList($canonical, 'nvl-core.locales.supported');
-        }
-
-        if ($this->allowLegacyCatalog && $legacy !== null) {
-            return $this->normalizeList($legacy, 'nvl-primitives.locales.supported');
         }
 
         $locales = $this->applicationLocales();
@@ -41,7 +41,7 @@ final readonly class ApplicationLocaleCatalog implements LocaleCatalog
         return $locales;
     }
 
-    /** Return the first supported application locale or the first legacy locale. */
+    /** Return the configured default locale or the first supported application locale. */
     public function default(): string
     {
         $configured = $this->config->get('nvl-core.locales.default');

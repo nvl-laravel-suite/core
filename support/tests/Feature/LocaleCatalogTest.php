@@ -37,20 +37,31 @@ it('shares regional normalization and validates locale shape', function (): void
     expect(fn () => new LocaleCode('bad locale'))->toThrow(InvalidArgumentException::class);
 });
 
-it('uses the deprecated primitives catalog only for the standalone default', function (): void {
+it('ignores the retired primitives locale catalog and reports deprecation and conflicts in diagnostics', function (): void {
     $configuration = new Repository([
         'app' => ['locale' => 'fr', 'fallback_locale' => 'en'],
         'nvl-primitives' => ['locales' => ['supported' => ['BG_bg', 'en']]],
     ]);
     $catalog = new ApplicationLocaleCatalog($configuration);
+    $explicitDisabled = new ApplicationLocaleCatalog($configuration, allowLegacyCatalog: false);
 
-    expect($catalog->supported())->toBe(['bg-BG', 'en'])
-        ->and($catalog->default())->toBe('en')
-        ->and((new LocaleCatalogDiagnostics($configuration, $catalog))->inspect()['warnings'])
-        ->toContain('nvl-primitives.locales is deprecated; bind LocaleCatalog or configure nvl-core.locales.supported.');
+    expect($catalog->supported())->toBe(['fr', 'en'])
+        ->and($catalog->default())->toBe('fr')
+        ->and($catalog->fallbacks())->toBe(['en'])
+        ->and($explicitDisabled->supported())->toBe(['fr', 'en'])
+        ->and(fn () => new ApplicationLocaleCatalog($configuration, allowLegacyCatalog: true))
+        ->toThrow(InvalidArgumentException::class, 'nvl-primitives.locales');
+
+    $diagnostics = (new LocaleCatalogDiagnostics($configuration, $catalog))->inspect();
+    expect($diagnostics['warnings'])
+        ->toContain('nvl-primitives.locales is deprecated; bind LocaleCatalog or configure nvl-core.locales.supported.')
+        ->and($diagnostics['errors'])
+        ->toContain('nvl-primitives.locales.supported conflicts with the selected LocaleCatalog.');
 
     $configuration->set('nvl-primitives.locales.supported', ['en', 'EN']);
-    expect(fn () => $catalog->supported())->toThrow(InvalidArgumentException::class);
+    expect($catalog->supported())->toBe(['fr', 'en'])
+        ->and((new LocaleCatalogDiagnostics($configuration, $catalog))->inspect()['errors'])
+        ->toContain('Duplicate normalized locale [en] in nvl-primitives.locales.supported.');
 });
 
 it('keeps host catalog bindings when the default locale provider registers', function (): void {

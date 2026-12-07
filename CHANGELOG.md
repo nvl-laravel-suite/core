@@ -5,6 +5,12 @@ All notable changes to `nvl/core` are documented here. Earlier Support history i
 
 ## [Unreleased]
 
+### Fixed
+
+- Reset transport-embedded `attempts` counters to `0` during `nvl:queue:retry` (`OwnershipQueueQuarantine::retry()`) without restoring the captured command, so retried Redis or payload-counted jobs do not fail immediately with `MaxAttemptsExceededException`.
+- Stop honoring the retired `nvl-primitives.locales.supported` configuration in `ApplicationLocaleCatalog`; standalone installs derive locales from `nvl-core.locales.supported` or `app.locale`/`app.fallback_locale`, while `LocaleCatalogDiagnostics` continues reporting stale or conflicting `nvl-primitives.locales.supported` entries.
+- Add the missing `taxonomy` `membership_matches` table identity, `2026_11_16_013940_nvl_taxonomy_add_membership_order` and `2026_11_16_120000_nvl_taxonomy_create_membership_matches` migration identities to `schema-identities.json`, and register `membership_matches.owner_type` in `OwnerIdentityDiagnostics`.
+
 ## [7.4.0] - 2026-11-17
 
 ### Changed

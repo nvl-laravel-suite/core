@@ -29,7 +29,7 @@ final readonly class OwnerIdentityDiagnostics
         'metafields' => ['metafields' => ['metafieldable_type']],
         'seo' => ['profiles' => ['seoable_type']],
         'tasks' => ['tasks' => ['creator_type'], 'assignments' => ['assignee_type', 'assigned_by_type'], 'time_entries' => ['performer_type'], 'checklist_items' => ['completed_by_type']],
-        'taxonomy' => ['termables' => ['termable_type']],
+        'taxonomy' => ['termables' => ['termable_type'], 'membership_matches' => ['owner_type']],
         'templates' => ['assignments' => ['owner_type'], 'versions' => ['published_by_type'], 'renders' => ['requested_by_type']],
     ];
 

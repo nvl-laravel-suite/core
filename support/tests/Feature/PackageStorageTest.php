@@ -62,3 +62,12 @@ it('keeps optional ownership protocol tables fixed across configuration replacem
     config()->set('nvl-ownership.tables.stores', 'renamed_ownership_stores');
     expect(fn () => PackageStorage::resolveTable('ownership', 'stores'))->toThrow(InvalidArgumentException::class, 'fixed');
 });
+
+it('resolves taxonomy membership matches through schema identities', function (): void {
+    expect(PackageStorage::resolveTable('taxonomy', 'membership_matches'))->toBe('nvl_taxonomy_membership_matches')
+        ->and(PackageStorage::resolveTable('taxonomy', 'MembershipMatches'))->toBe('nvl_taxonomy_membership_matches')
+        ->and(PackageStorage::resolveTable('taxonomy', 'nvl_taxonomy_membership_matches'))->toBe('nvl_taxonomy_membership_matches');
+
+    config()->set('nvl-taxonomy.tables.membership_matches', 'custom_taxonomy_matches');
+    expect(PackageStorage::resolveTable('taxonomy', 'MembershipMatches'))->toBe('custom_taxonomy_matches');
+});

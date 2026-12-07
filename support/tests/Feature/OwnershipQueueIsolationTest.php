@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Console\OutputStyle;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Queue\Jobs\RedisJob;
 use Illuminate\Queue\MaxAttemptsExceededException;
+use Illuminate\Queue\RedisQueue;
 use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -217,4 +219,37 @@ it('refuses unidentified and malformed raw retry identifiers without changing fa
     expect(app()->call([$command, 'handle']))->toBe(1)
         ->and($output->fetch())->toContain('Native failed-job IDs must be a nonempty list of strings.')
         ->and(DB::table('failed_jobs')->count())->toBe(1);
+});
+
+it('resets payload attempt counters on nvl:queue:retry without restoring captured commands so retried jobs can run', function (): void {
+    $envelope = ['version' => 1, 'mode' => 'disabled', 'owner' => null, 'principal' => null, 'operation' => null, 'generations' => []];
+    $id = ownershipOrdinaryFailure(['nvl_ownership' => $envelope]);
+    $raw = DB::table('failed_jobs')->where('uuid', $id)->value('payload');
+    $wire = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+    $wire['attempts'] = 2;
+    $wire['maxTries'] = 1;
+    $exhausted = json_encode($wire, JSON_THROW_ON_ERROR);
+
+    app('queue.failer')->forget($id);
+    $id = app('queue.failer')->log('database', 'default', $exhausted, new OwnershipViolation(OwnershipQueueQuarantine::REJECTION_PREFIX.'Transient rejection.'));
+
+    $redisQueue = Mockery::mock(RedisQueue::class);
+    $redisQueue->shouldReceive('deleteReserved')->once();
+    $beforeRetry = new RedisJob(app(), $redisQueue, $exhausted, $exhausted, 'redis', 'default');
+    expect($beforeRetry->attempts())->toBe(3);
+
+    expect(Artisan::call('nvl:queue:retry', ['id' => [$id]]))->toBe(0)
+        ->and(OwnershipQueueProbe::$restored)->toBe(0)
+        ->and(DB::table('failed_jobs')->count())->toBe(0);
+
+    $requeued = DB::table('jobs')->value('payload');
+    $decoded = json_decode($requeued, true, flags: JSON_THROW_ON_ERROR);
+    expect($decoded['attempts'])->toBe(0)
+        ->and($decoded['data']['nvl_ownership'])->toBe($envelope);
+
+    $afterRetry = new RedisJob(app(), $redisQueue, $requeued, $requeued, 'redis', 'default');
+    expect($afterRetry->attempts())->toBe(1);
+    app('queue.worker')->process('redis', $afterRetry, new WorkerOptions(maxTries: 1));
+    expect(OwnershipQueueProbe::$handled)->toBe(1)
+        ->and(DB::table('failed_jobs')->count())->toBe(0);
 });
