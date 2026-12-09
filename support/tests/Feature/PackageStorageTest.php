@@ -58,11 +58,6 @@ enum SchemaNumericConnectionAlias: int
     case Host = 3;
 }
 
-it('keeps optional ownership protocol tables fixed across configuration replacement', function (): void {
-    config()->set('nvl-ownership.tables.stores', 'renamed_ownership_stores');
-    expect(fn () => PackageStorage::resolveTable('ownership', 'stores'))->toThrow(InvalidArgumentException::class, 'fixed');
-});
-
 it('resolves taxonomy membership matches through schema identities', function (): void {
     expect(PackageStorage::resolveTable('taxonomy', 'membership_matches'))->toBe('nvl_taxonomy_membership_matches')
         ->and(PackageStorage::resolveTable('taxonomy', 'MembershipMatches'))->toBe('nvl_taxonomy_membership_matches')

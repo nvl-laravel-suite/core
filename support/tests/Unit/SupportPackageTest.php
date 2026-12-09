@@ -6,7 +6,6 @@ namespace Nvl\Support\Tests\Unit;
 
 use Illuminate\Config\Repository;
 use Illuminate\Contracts\Config\Repository as RepositoryContract;
-use Illuminate\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -43,7 +42,7 @@ it('is auto-discoverable through Core and can boot its provider in isolation', f
     $application->instance('files', new Filesystem);
     $application->register(TranslationServiceProvider::class);
     $provider = new SupportServiceProvider($application);
-    $provider->boot(new Dispatcher($application));
+    $provider->boot();
 
     expect($manifest['extra']['laravel']['providers'] ?? [])
         ->toContain(SupportServiceProvider::class)
@@ -59,7 +58,7 @@ it('publishes its packaged agent guidance through the documented tag', function 
     $application->instance('files', new Filesystem);
     $application->register(TranslationServiceProvider::class);
     $provider = new SupportServiceProvider($application);
-    $provider->boot(new Dispatcher($application));
+    $provider->boot();
 
     $publishPaths = SupportServiceProvider::pathsToPublish(
         SupportServiceProvider::class,
@@ -98,7 +97,7 @@ it('has no runtime boot side effects outside the console', function (): void {
         'nvl-core-skills',
     );
 
-    (new SupportServiceProvider($application))->boot(new Dispatcher($application));
+    (new SupportServiceProvider($application))->boot();
 
     expect(SupportServiceProvider::pathsToPublish(
         SupportServiceProvider::class,

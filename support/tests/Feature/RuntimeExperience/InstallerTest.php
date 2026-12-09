@@ -84,13 +84,13 @@ it('returns a command failure only for selected enabled missing capabilities', f
         ->and(json_decode($tester->getDisplay(), true, flags: JSON_THROW_ON_ERROR)['healthy'])->toBeFalse();
 });
 
-it('reports native runtime ownership prerequisites without retired static tooling', function (): void {
+it('reports setup guidance without retired static tooling', function (): void {
     $command = new InstallCommand;
     $command->setLaravel($this->app);
     $this->app->instance(ConfigPublisher::class, $this->publisher);
     $tester = new CommandTester($command);
     expect($tester->execute(['packages' => ['example'], '--dry-run' => true]))->toBe(0)
-        ->and($tester->getDisplay())->toContain('host authorization', 'fail closed at runtime')
+        ->and($tester->getDisplay())->toContain('Review config, bind selected capabilities', 'nvl:doctor --strict')
         ->not->toContain('consumer-audit.neon')->not->toContain('enforced statically, not at runtime');
 });
 

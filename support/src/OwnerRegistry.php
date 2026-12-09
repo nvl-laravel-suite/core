@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use InvalidArgumentException;
 use Nvl\Support\Globals\GlobalNames;
 use Nvl\Support\Models\ConfiguredModelResolver;
-use Nvl\Support\Ownership\Exceptions\OwnershipConfigurationInvalid;
 
 /**
  * Declares owner capabilities while retaining Laravel's host-owned morph identity.
@@ -62,7 +61,7 @@ final class OwnerRegistry
             || (isset($map[$base]) && ! in_array($map[$base], [$base, $effective], true))
             || (isset($this->replacements[$base]) && $this->replacements[$base] !== $effective)
             || (isset($this->declarations['replacement.'.$alias]) && $this->declarations['replacement.'.$alias]['model'] !== $effective)) {
-            throw new OwnershipConfigurationInvalid('Configured model replacement conflicts with an existing identity.');
+            throw new InvalidArgumentException('Configured model replacement conflicts with an existing identity.');
         }
         foreach ($map as $name => $model) {
             if ($model === $base || $model === $effective) {
@@ -83,7 +82,7 @@ final class OwnerRegistry
             },
         );
         if (! $installed) {
-            throw new OwnershipConfigurationInvalid('Configured model replacement conflicts with a reserved identity.');
+            throw new InvalidArgumentException('Configured model replacement conflicts with a reserved identity.');
         }
         $this->replacements[$base] = $effective;
         $this->declare($effective, 'replacement.'.$alias, null);

@@ -9,15 +9,10 @@ use Illuminate\Filesystem\Filesystem;
 use Nvl\Data\Providers\DataServiceProvider;
 use Nvl\Support\Enums\PublicActor;
 use Nvl\Support\Enums\SystemActor;
-use Nvl\Support\Ownership\Contracts\OwnershipBoundary;
-use Nvl\Support\Ownership\Exceptions\OwnershipViolation;
-use Nvl\Support\Ownership\Services\OwnershipResourceRegistry;
-use Nvl\Support\Ownership\ValueObjects\OwnershipDefinition;
-use Nvl\Support\Ownership\ValueObjects\OwnershipResourceDefinition;
+use Nvl\Support\Ownership\Contracts\OwnershipGate;
+use Nvl\Support\Ownership\SoftOwnership;
 use Nvl\Support\Providers\DoctorServiceProvider;
 use Nvl\Support\Providers\TenantServiceProvider;
-use Nvl\Support\Tests\Fixtures\OwnershipCapableModel;
-use Nvl\Support\Tests\Fixtures\OwnershipDefinitionCompany;
 use Symfony\Component\Process\Process;
 
 it('boots core without activating retired or optional infrastructure', function (): void {
@@ -40,19 +35,9 @@ it('leaves native bus and batch services intact without the ownership runtime', 
         ->and($this->app->make(BatchRepository::class)::class)->toBe(DatabaseBatchRepository::class);
 });
 
-it('denies declared ownership before accessing storage without its enforcing runtime', function (): void {
-    $this->app->make(OwnershipResourceRegistry::class)->register(new OwnershipResourceDefinition(
-        'test.products',
-        'test',
-        OwnershipCapableModel::class,
-        OwnershipDefinition::column(OwnershipDefinitionCompany::class, 'company_id'),
-    ));
-    $connection = (new OwnershipCapableModel)->getConnection();
-    $connection->enableQueryLog();
-
-    expect(fn () => $this->app->make(OwnershipBoundary::class)->query(OwnershipCapableModel::query(), 'test.products'))
-        ->toThrow(OwnershipViolation::class);
-    expect($connection->getQueryLog())->toBe([]);
+it('binds the lightweight soft-ownership helper without installing global scopes or queue interceptors', function (): void {
+    expect($this->app->make(OwnershipGate::class))->toBeInstanceOf(SoftOwnership::class)
+        ->and($this->app->make(SoftOwnership::class))->toBe($this->app->make(SoftOwnership::class));
 });
 
 it('boots and caches a native core application without loading optional namespaces', function (): void {

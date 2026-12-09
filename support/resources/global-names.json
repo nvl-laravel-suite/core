@@ -619,24 +619,24 @@
         {
             "surface": "queue",
             "owner": "nvl/activity",
-            "current": "package.queue → nvl-core.queue → effective queue configuration",
-            "canonical": "package.queue → nvl-core.queue → effective queue configuration",
+            "current": "package.queue \u2192 nvl-core.queue \u2192 effective queue configuration",
+            "canonical": "package.queue \u2192 nvl-core.queue \u2192 effective queue configuration",
             "compatibility": "none",
             "removal": null
         },
         {
             "surface": "queue",
             "owner": "nvl/csv",
-            "current": "package.queue → nvl-core.queue → effective queue configuration",
-            "canonical": "package.queue → nvl-core.queue → effective queue configuration",
+            "current": "package.queue \u2192 nvl-core.queue \u2192 effective queue configuration",
+            "canonical": "package.queue \u2192 nvl-core.queue \u2192 effective queue configuration",
             "compatibility": "none",
             "removal": null
         },
         {
             "surface": "queue",
             "owner": "nvl/tasks",
-            "current": "package.queue → nvl-core.queue → effective queue configuration",
-            "canonical": "package.queue → nvl-core.queue → effective queue configuration",
+            "current": "package.queue \u2192 nvl-core.queue \u2192 effective queue configuration",
+            "canonical": "package.queue \u2192 nvl-core.queue \u2192 effective queue configuration",
             "compatibility": "none",
             "removal": null
         },
@@ -1749,30 +1749,6 @@
             "owner": "nvl/content",
             "current": "nvl-content-placement",
             "canonical": "nvl-content-placement",
-            "compatibility": "none",
-            "removal": null
-        },
-        {
-            "surface": "publish",
-            "owner": "nvl/ownership",
-            "current": "nvl-ownership-config",
-            "canonical": "nvl-ownership-config",
-            "compatibility": "none",
-            "removal": null
-        },
-        {
-            "surface": "publish",
-            "owner": "nvl/ownership",
-            "current": "nvl-ownership-migrations",
-            "canonical": "nvl-ownership-migrations",
-            "compatibility": "none",
-            "removal": null
-        },
-        {
-            "surface": "publish",
-            "owner": "nvl/ownership",
-            "current": "nvl-ownership-skills",
-            "canonical": "nvl-ownership-skills",
             "compatibility": "none",
             "removal": null
         },
@@ -3405,6 +3381,134 @@
             "owner": "nvl/mail-notifications",
             "current": "nvl-mail-notifications-assets",
             "canonical": "nvl-mail-notifications-assets",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/auth-identity-bridge",
+            "surface": "env",
+            "current": "NVL_AUTH_IDENTITY_BRIDGE_ENABLED",
+            "canonical": "NVL_AUTH_IDENTITY_BRIDGE_ENABLED",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "env",
+            "current": "NVL_QUEUE_MONITOR_DB_CONNECTION",
+            "canonical": "NVL_QUEUE_MONITOR_DB_CONNECTION",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "env",
+            "current": "NVL_QUEUE_MONITOR_ATTEMPTS_TABLE",
+            "canonical": "NVL_QUEUE_MONITOR_ATTEMPTS_TABLE",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "env",
+            "current": "NVL_QUEUE_MONITOR_JOBS_CONNECTION",
+            "canonical": "NVL_QUEUE_MONITOR_JOBS_CONNECTION",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "env",
+            "current": "NVL_QUEUE_MONITOR_JOBS_TABLE",
+            "canonical": "NVL_QUEUE_MONITOR_JOBS_TABLE",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "env",
+            "current": "NVL_QUEUE_MONITOR_RECORD_ATTEMPTS",
+            "canonical": "NVL_QUEUE_MONITOR_RECORD_ATTEMPTS",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "env",
+            "current": "NVL_QUEUE_MONITOR_ATTEMPT_RETENTION_DAYS",
+            "canonical": "NVL_QUEUE_MONITOR_ATTEMPT_RETENTION_DAYS",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "env",
+            "current": "NVL_QUEUE_MONITOR_SCHEDULE_ON_ONE_SERVER",
+            "canonical": "NVL_QUEUE_MONITOR_SCHEDULE_ON_ONE_SERVER",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/auth-identity-bridge",
+            "surface": "publish",
+            "current": "nvl-identity-config",
+            "canonical": "nvl-identity-config",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "publish",
+            "current": "nvl-queue-monitor-config",
+            "canonical": "nvl-queue-monitor-config",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "publish",
+            "current": "nvl-queue-monitor-migrations",
+            "canonical": "nvl-queue-monitor-migrations",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "publish",
+            "current": "nvl-queue-monitor-jobs-migrations",
+            "canonical": "nvl-queue-monitor-jobs-migrations",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "publish",
+            "current": "nvl-queue-monitor-skills",
+            "canonical": "nvl-queue-monitor-skills",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/queue-monitor",
+            "surface": "publish",
+            "current": "nvl-queue-monitor-translations",
+            "canonical": "nvl-queue-monitor-translations",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/templates",
+            "surface": "publish",
+            "current": "nvl-templates-profile-migrations",
+            "canonical": "nvl-templates-profile-migrations",
+            "compatibility": "none",
+            "removal": null
+        },
+        {
+            "owner": "nvl/templates",
+            "surface": "publish",
+            "current": "nvl-templates-studio-migrations",
+            "canonical": "nvl-templates-studio-migrations",
             "compatibility": "none",
             "removal": null
         }

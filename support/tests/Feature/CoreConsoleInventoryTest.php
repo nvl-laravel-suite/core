@@ -6,11 +6,11 @@ use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Support\Facades\Artisan;
 use Nvl\Support\Providers\SupportServiceProvider;
 
-it('registers exactly the adoption and raw quarantine retry commands in the console', function (): void {
+it('registers exactly the adoption command in the console', function (): void {
     $commands = array_values(array_filter(array_keys(Artisan::all()), static fn (string $name): bool => str_starts_with($name, 'nvl:')));
     sort($commands);
 
-    expect($commands)->toBe(['nvl:adopt', 'nvl:queue:retry']);
+    expect($commands)->toBe(['nvl:adopt']);
 });
 
 it('registers no console commands outside the console', function (): void {

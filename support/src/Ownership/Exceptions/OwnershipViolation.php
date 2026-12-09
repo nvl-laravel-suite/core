@@ -4,19 +4,22 @@ declare(strict_types=1);
 
 namespace Nvl\Support\Ownership\Exceptions;
 
-use Nvl\Support\Ownership\Enums\OwnershipResponseCode;
+use Nvl\Support\Exceptions\BusinessException;
 use Throwable;
 
 /**
- * Denies access outside the canonical admitted ownership boundary.
+ * Thrown when an actor attempts to fetch or mutate a record outside their soft ownership.
  *
  * @api
  */
-final class OwnershipViolation extends OwnershipException
+final class OwnershipViolation extends BusinessException
 {
-    /** Return a neutral failure that does not reveal foreign resource details. */
-    public function __construct(string $message = 'The resource is outside the admitted ownership context.', ?Throwable $previous = null)
-    {
-        parent::__construct($message, responseCode: OwnershipResponseCode::BoundaryViolation, suggestedStatus: 404, previous: $previous);
+    /** Create a neutral access denial without leaking foreign record details. */
+    public function __construct(
+        string $message = 'You do not have access to this record.',
+        int $suggestedStatus = 403,
+        ?Throwable $previous = null,
+    ) {
+        parent::__construct($message, suggestedStatus: $suggestedStatus, previous: $previous);
     }
 }

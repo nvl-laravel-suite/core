@@ -687,170 +687,20 @@
             "properties": [],
             "constants": []
         },
-        "Nvl\\Support\\Ownership\\Contracts\\Ownable": {
+        "Nvl\\Support\\Ownership\\Contracts\\OwnershipGate": {
             "kind": "interface",
-            "file": "support/src/Ownership/Contracts/Ownable.php",
+            "file": "support/src/Ownership/Contracts/OwnershipGate.php",
             "methods": [
-                "ownershipDefinition"
+                "allows"
             ],
             "properties": [],
             "constants": []
         },
-        "Nvl\\Support\\Ownership\\Contracts\\OwnershipBoundary": {
+        "Nvl\\Support\\Ownership\\Contracts\\SoftOwnable": {
             "kind": "interface",
-            "file": "support/src/Ownership/Contracts/OwnershipBoundary.php",
+            "file": "support/src/Ownership/Contracts/SoftOwnable.php",
             "methods": [
-                "assertRecord",
-                "attributes",
-                "key",
-                "query"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Contracts\\OwnershipContext": {
-            "kind": "interface",
-            "file": "support/src/Ownership/Contracts/OwnershipContext.php",
-            "methods": [
-                "requireOwner",
-                "snapshot"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Contracts\\OwnershipContextParticipant": {
-            "kind": "interface",
-            "file": "support/src/Ownership/Contracts/OwnershipContextParticipant.php",
-            "methods": [
-                "enter"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Contracts\\OwnershipQueueContext": {
-            "kind": "interface",
-            "file": "support/src/Ownership/Contracts/OwnershipQueueContext.php",
-            "methods": [
-                "captureBatch",
-                "captureUnowned",
-                "run"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Contracts\\OwnershipQueueHandler": {
-            "kind": "interface",
-            "file": "support/src/Ownership/Contracts/OwnershipQueueHandler.php",
-            "methods": [
-                "call",
-                "failed",
-                "validate"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Contracts\\OwnershipQueuedJob": {
-            "kind": "interface",
-            "file": "support/src/Ownership/Contracts/OwnershipQueuedJob.php",
-            "methods": [
-                "ownershipJobEnvelope"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Contracts\\OwnershipSystemRunner": {
-            "kind": "interface",
-            "file": "support/src/Ownership/Contracts/OwnershipSystemRunner.php",
-            "methods": [
-                "runSystem"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Enums\\OwnershipContextMode": {
-            "kind": "enum",
-            "file": "support/src/Ownership/Enums/OwnershipContextMode.php",
-            "methods": [
-                "cases",
-                "from",
-                "tryFrom"
-            ],
-            "properties": [
-                "name",
-                "value"
-            ],
-            "constants": [
-                "Central",
-                "Disabled",
-                "Owner",
-                "Unresolved"
-            ]
-        },
-        "Nvl\\Support\\Ownership\\Enums\\OwnershipResponseCode": {
-            "kind": "enum",
-            "file": "support/src/Ownership/Enums/OwnershipResponseCode.php",
-            "methods": [
-                "cases",
-                "from",
-                "tryFrom"
-            ],
-            "properties": [
-                "name",
-                "value"
-            ],
-            "constants": [
-                "BoundaryViolation",
-                "ConfigurationInvalid",
-                "SchemaNotReady"
-            ]
-        },
-        "Nvl\\Support\\Ownership\\Exceptions\\OwnershipConfigurationInvalid": {
-            "kind": "class",
-            "file": "support/src/Ownership/Exceptions/OwnershipConfigurationInvalid.php",
-            "methods": [
-                "__construct",
-                "context",
-                "package",
-                "publicContext",
-                "responseCode",
-                "responseHeaders",
-                "suggestedStatus",
-                "translationKey",
-                "translationParameters"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Exceptions\\OwnershipException": {
-            "kind": "class",
-            "file": "support/src/Ownership/Exceptions/OwnershipException.php",
-            "methods": [
-                "__construct",
-                "context",
-                "package",
-                "publicContext",
-                "responseCode",
-                "responseHeaders",
-                "suggestedStatus",
-                "translationKey",
-                "translationParameters"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Exceptions\\OwnershipSchemaNotReady": {
-            "kind": "class",
-            "file": "support/src/Ownership/Exceptions/OwnershipSchemaNotReady.php",
-            "methods": [
-                "__construct",
-                "context",
-                "package",
-                "publicContext",
-                "responseCode",
-                "responseHeaders",
-                "suggestedStatus",
-                "translationKey",
-                "translationParameters"
+                "softOwner"
             ],
             "properties": [],
             "constants": []
@@ -872,193 +722,19 @@
             "properties": [],
             "constants": []
         },
-        "Nvl\\Support\\Ownership\\Services\\OwnerSiteContext": {
+        "Nvl\\Support\\Ownership\\SoftOwnership": {
             "kind": "class",
-            "file": "support/src/Ownership/Services/OwnerSiteContext.php",
-            "methods": [
-                "current",
-                "require"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Services\\OwnershipContextParticipants": {
-            "kind": "class",
-            "file": "support/src/Ownership/Services/OwnershipContextParticipants.php",
-            "methods": [
-                "register"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Services\\OwnershipResourceRegistry": {
-            "kind": "class",
-            "file": "support/src/Ownership/Services/OwnershipResourceRegistry.php",
-            "methods": [
-                "all",
-                "forModel",
-                "freeze",
-                "get",
-                "register"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Traits\\CapturesOwnership": {
-            "kind": "trait",
-            "file": "support/src/Ownership/Traits/CapturesOwnership.php",
-            "methods": [
-                "ownershipJobEnvelope",
-                "ownershipLockKey",
-                "uniqueId"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Traits\\HasOwnership": {
-            "kind": "trait",
-            "file": "support/src/Ownership/Traits/HasOwnership.php",
-            "methods": [
-                "delete",
-                "fresh",
-                "newQueryForRestoration",
-                "ownershipDefinition",
-                "refresh",
-                "refreshForUpdate",
-                "save"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\Traits\\ScopesOwnedBuilderWrites": {
-            "kind": "trait",
-            "file": "support/src/Ownership/Traits/ScopesOwnedBuilderWrites.php",
-            "methods": [
-                "decrement",
-                "decrementEach",
-                "delete",
-                "forceDelete",
-                "increment",
-                "incrementEach",
-                "insert",
-                "insertGetId",
-                "insertOrIgnore",
-                "insertOrIgnoreReturning",
-                "insertOrIgnoreUsing",
-                "insertUsing",
-                "touch",
-                "update",
-                "updateFrom",
-                "updateOrInsert",
-                "upsert"
-            ],
-            "properties": [],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\ValueObjects\\OwnerReference": {
-            "kind": "class",
-            "file": "support/src/Ownership/ValueObjects/OwnerReference.php",
+            "file": "support/src/Ownership/SoftOwnership.php",
             "methods": [
                 "__construct",
-                "fromArray",
-                "fromJson",
-                "scopeKey",
-                "toArray"
+                "allows",
+                "authorize",
+                "authorizeMany",
+                "filter",
+                "owns",
+                "resolveUsing"
             ],
-            "properties": [
-                "key",
-                "keyType",
-                "storage",
-                "type",
-                "version"
-            ],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\ValueObjects\\OwnershipDefinition": {
-            "kind": "class",
-            "file": "support/src/Ownership/ValueObjects/OwnershipDefinition.php",
-            "methods": [
-                "column",
-                "inherited",
-                "pivot",
-                "unscoped"
-            ],
-            "properties": [
-                "foreignKey",
-                "owner",
-                "ownerKey",
-                "relation",
-                "resourceKey",
-                "strategy",
-                "table"
-            ],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\ValueObjects\\OwnershipJobEnvelope": {
-            "kind": "class",
-            "file": "support/src/Ownership/ValueObjects/OwnershipJobEnvelope.php",
-            "methods": [
-                "capture",
-                "context",
-                "fromArray",
-                "fromSnapshot",
-                "key",
-                "toArray"
-            ],
-            "properties": [
-                "data"
-            ],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\ValueObjects\\OwnershipResourceDefinition": {
-            "kind": "class",
-            "file": "support/src/Ownership/ValueObjects/OwnershipResourceDefinition.php",
-            "methods": [
-                "__construct",
-                "parents"
-            ],
-            "properties": [
-                "allowsCentral",
-                "family",
-                "immutableFields",
-                "key",
-                "model",
-                "ownership",
-                "parentResource",
-                "parentResources",
-                "requiresPartition"
-            ],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\ValueObjects\\OwnershipSnapshot": {
-            "kind": "class",
-            "file": "support/src/Ownership/ValueObjects/OwnershipSnapshot.php",
-            "methods": [
-                "__construct"
-            ],
-            "properties": [
-                "generations",
-                "mode",
-                "operation",
-                "owner",
-                "principal",
-                "publicSite"
-            ],
-            "constants": []
-        },
-        "Nvl\\Support\\Ownership\\ValueObjects\\VerifiedOwnerSiteContext": {
-            "kind": "class",
-            "file": "support/src/Ownership/ValueObjects/VerifiedOwnerSiteContext.php",
-            "methods": [
-                "__construct"
-            ],
-            "properties": [
-                "canonicalOrigin",
-                "owner",
-                "resources",
-                "site",
-                "writableResources"
-            ],
+            "properties": [],
             "constants": []
         },
         "Nvl\\Support\\Testing\\FakeCall": {

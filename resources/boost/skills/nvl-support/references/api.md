@@ -56,32 +56,10 @@ Search for the relevant fully qualified service or contract and read only its ma
 - `Nvl\Support\Owners\OwnerBatch`
 - `Nvl\Support\Owners\OwnerIdentity`
 - `Nvl\Support\Owners\OwnerResultMap`
-- `Nvl\Support\Ownership\Contracts\Ownable`
-- `Nvl\Support\Ownership\Contracts\OwnershipBoundary`
-- `Nvl\Support\Ownership\Contracts\OwnershipContext`
-- `Nvl\Support\Ownership\Contracts\OwnershipContextParticipant`
-- `Nvl\Support\Ownership\Contracts\OwnershipQueueContext`
-- `Nvl\Support\Ownership\Contracts\OwnershipQueueHandler`
-- `Nvl\Support\Ownership\Contracts\OwnershipQueuedJob`
-- `Nvl\Support\Ownership\Contracts\OwnershipSystemRunner`
-- `Nvl\Support\Ownership\Enums\OwnershipContextMode`
-- `Nvl\Support\Ownership\Enums\OwnershipResponseCode`
-- `Nvl\Support\Ownership\Exceptions\OwnershipConfigurationInvalid`
-- `Nvl\Support\Ownership\Exceptions\OwnershipException`
-- `Nvl\Support\Ownership\Exceptions\OwnershipSchemaNotReady`
+- `Nvl\Support\Ownership\Contracts\OwnershipGate`
+- `Nvl\Support\Ownership\Contracts\SoftOwnable`
 - `Nvl\Support\Ownership\Exceptions\OwnershipViolation`
-- `Nvl\Support\Ownership\Services\OwnerSiteContext`
-- `Nvl\Support\Ownership\Services\OwnershipContextParticipants`
-- `Nvl\Support\Ownership\Services\OwnershipResourceRegistry`
-- `Nvl\Support\Ownership\Traits\CapturesOwnership`
-- `Nvl\Support\Ownership\Traits\HasOwnership`
-- `Nvl\Support\Ownership\Traits\ScopesOwnedBuilderWrites`
-- `Nvl\Support\Ownership\ValueObjects\OwnerReference`
-- `Nvl\Support\Ownership\ValueObjects\OwnershipDefinition`
-- `Nvl\Support\Ownership\ValueObjects\OwnershipJobEnvelope`
-- `Nvl\Support\Ownership\ValueObjects\OwnershipResourceDefinition`
-- `Nvl\Support\Ownership\ValueObjects\OwnershipSnapshot`
-- `Nvl\Support\Ownership\ValueObjects\VerifiedOwnerSiteContext`
+- `Nvl\Support\Ownership\SoftOwnership`
 - `Nvl\Support\Testing\FakeCall`
 - `Nvl\Support\Testing\FakeCalls`
 - `Nvl\Support\Testing\FakeExpectationFailed`
@@ -870,196 +848,27 @@ public function order(): array
 @return list<array{type: string, id: string}>
 ```
 
-## Nvl\Support\Ownership\Contracts\Ownable
+## Nvl\Support\Ownership\Contracts\OwnershipGate
 
 ```text
-interface Nvl\Support\Ownership\Contracts\Ownable
-public abstract static function ownershipDefinition(): Nvl\Support\Ownership\ValueObjects\OwnershipDefinition
+interface Nvl\Support\Ownership\Contracts\OwnershipGate
+public abstract function allows(Illuminate\Contracts\Auth\Authenticatable $actor, Illuminate\Database\Eloquent\Model $record, string $ability="view"): bool
 ```
 
-## Nvl\Support\Ownership\Contracts\OwnershipBoundary
+## Nvl\Support\Ownership\Contracts\SoftOwnable
 
 ```text
-interface Nvl\Support\Ownership\Contracts\OwnershipBoundary
-public abstract function assertRecord(Illuminate\Database\Eloquent\Model $record, string $resource): void
-public abstract function attributes(string $resource): array
-@return array<string, (int | string | null)>
-public abstract function key(string $resource, string $identity): string
-public abstract function query(Illuminate\Database\Eloquent\Builder $query, string $resource): Illuminate\Database\Eloquent\Builder
-@template TModel of Model
-resolved @template TModel of Illuminate\Database\Eloquent\Model
-@param Builder<TModel> $query
-resolved @param Illuminate\Database\Eloquent\Builder<TModel> $query
-@return Builder<TModel>
-resolved @return Illuminate\Database\Eloquent\Builder<TModel>
-template Nvl\Support\Ownership\Contracts\OwnershipBoundary::TModel of Illuminate\Database\Eloquent\Model
-```
-
-## Nvl\Support\Ownership\Contracts\OwnershipContext
-
-```text
-interface Nvl\Support\Ownership\Contracts\OwnershipContext
-public abstract function requireOwner(): Nvl\Support\Ownership\ValueObjects\OwnerReference
-public abstract function snapshot(): Nvl\Support\Ownership\ValueObjects\OwnershipSnapshot
-```
-
-## Nvl\Support\Ownership\Contracts\OwnershipContextParticipant
-
-```text
-interface Nvl\Support\Ownership\Contracts\OwnershipContextParticipant
-public abstract function enter(Nvl\Support\Ownership\ValueObjects\OwnershipSnapshot $next): Closure
-@return Closure(): void
-```
-
-## Nvl\Support\Ownership\Contracts\OwnershipQueueContext
-
-```text
-interface Nvl\Support\Ownership\Contracts\OwnershipQueueContext
-public abstract function captureBatch(Illuminate\Bus\PendingBatch $batch): Illuminate\Bus\PendingBatch
-public abstract function captureUnowned(): Nvl\Support\Ownership\ValueObjects\OwnershipJobEnvelope
-public abstract function run(Nvl\Support\Ownership\ValueObjects\OwnershipJobEnvelope $envelope, Closure $operation): mixed
-@template T
-@param Closure(): T $operation
-@return T
-template Nvl\Support\Ownership\Contracts\OwnershipQueueContext::T
-```
-
-## Nvl\Support\Ownership\Contracts\OwnershipQueueHandler
-
-```text
-interface Nvl\Support\Ownership\Contracts\OwnershipQueueHandler
-public abstract function call(Illuminate\Contracts\Queue\Job $job, array $data): void
-@param array<string, mixed> $data
-public abstract function failed(array $data, mixed $e, string $uuid, ?Illuminate\Contracts\Queue\Job $job=null): void
-@param array<string, mixed> $data
-public abstract function validate(array $data): void
-@param array<string, mixed> $data
-```
-
-## Nvl\Support\Ownership\Contracts\OwnershipQueuedJob
-
-```text
-interface Nvl\Support\Ownership\Contracts\OwnershipQueuedJob
-public abstract function ownershipJobEnvelope(): Nvl\Support\Ownership\ValueObjects\OwnershipJobEnvelope
-```
-
-## Nvl\Support\Ownership\Contracts\OwnershipSystemRunner
-
-```text
-interface Nvl\Support\Ownership\Contracts\OwnershipSystemRunner
-public abstract function runSystem(Nvl\Support\Ownership\ValueObjects\OwnerReference $owner, string $operation, Closure $callback): mixed
-@template T
-@param Closure(): T $callback
-@return T
-template Nvl\Support\Ownership\Contracts\OwnershipSystemRunner::T
-```
-
-## Nvl\Support\Ownership\Enums\OwnershipContextMode
-
-```text
-enum Nvl\Support\Ownership\Enums\OwnershipContextMode implements BackedEnum, UnitEnum: string
-public const Nvl\Support\Ownership\Enums\OwnershipContextMode Central=Nvl\Support\Ownership\Enums\OwnershipContextMode::Central="central"
-public const Nvl\Support\Ownership\Enums\OwnershipContextMode Disabled=Nvl\Support\Ownership\Enums\OwnershipContextMode::Disabled="disabled"
-public const Nvl\Support\Ownership\Enums\OwnershipContextMode Owner=Nvl\Support\Ownership\Enums\OwnershipContextMode::Owner="owner"
-public const Nvl\Support\Ownership\Enums\OwnershipContextMode Unresolved=Nvl\Support\Ownership\Enums\OwnershipContextMode::Unresolved="unresolved"
-public readonly string $name
-public static function cases(): array
-public readonly string $value
-public static function from(string|int $value): static
-public static function tryFrom(string|int $value): ?static
-```
-
-## Nvl\Support\Ownership\Enums\OwnershipResponseCode
-
-```text
-enum Nvl\Support\Ownership\Enums\OwnershipResponseCode implements BackedEnum, Nvl\Support\Contracts\ResponseCode, UnitEnum: string
-public const Nvl\Support\Ownership\Enums\OwnershipResponseCode BoundaryViolation=Nvl\Support\Ownership\Enums\OwnershipResponseCode::BoundaryViolation="ownership_boundary_violation"
-public const Nvl\Support\Ownership\Enums\OwnershipResponseCode ConfigurationInvalid=Nvl\Support\Ownership\Enums\OwnershipResponseCode::ConfigurationInvalid="ownership_configuration_invalid"
-public const Nvl\Support\Ownership\Enums\OwnershipResponseCode SchemaNotReady=Nvl\Support\Ownership\Enums\OwnershipResponseCode::SchemaNotReady="ownership_schema_not_ready"
-public readonly string $name
-public static function cases(): array
-public readonly string $value
-public static function from(string|int $value): static
-public static function tryFrom(string|int $value): ?static
-```
-
-## Nvl\Support\Ownership\Exceptions\OwnershipConfigurationInvalid
-
-```text
-final class Nvl\Support\Ownership\Exceptions\OwnershipConfigurationInvalid extends Nvl\Support\Ownership\Exceptions\OwnershipException
-public function __construct(string $message="Ownership configuration is invalid."): mixed
-public function context(): array
-@return array<string, mixed>
-public function package(): string
-public function publicContext(): array
-@return array<string, mixed>
-public function responseCode(): ?string
-@return (string | null)
-public function responseHeaders(): array
-@return array<string, string>
-public function suggestedStatus(): int
-@return int
-public function translationKey(): ?string
-public function translationParameters(): array
-@return array<string, (scalar | null)>
-```
-
-## Nvl\Support\Ownership\Exceptions\OwnershipException
-
-```text
-class Nvl\Support\Ownership\Exceptions\OwnershipException extends Nvl\Support\Exceptions\BusinessException
-public function __construct(string $message="", ?Nvl\Support\Contracts\ResponseCode $responseCode=null, int $suggestedStatus=422, array $publicContext=[], array $diagnosticContext=[], ?Throwable $previous=null): mixed
-@param string $message
-@param (ResponseCode | null) $responseCode
-resolved @param (Nvl\Support\Contracts\ResponseCode | null) $responseCode
-@param int $suggestedStatus
-@param array<string, mixed> $publicContext
-@param array<string, mixed> $diagnosticContext
-@param (Throwable | null) $previous
-@throws SupportException
-resolved @throws Nvl\Support\Exceptions\SupportException
-public function context(): array
-@return array<string, mixed>
-public function package(): string
-public function publicContext(): array
-@return array<string, mixed>
-public function responseCode(): ?string
-@return (string | null)
-public function responseHeaders(): array
-@return array<string, string>
-public function suggestedStatus(): int
-@return int
-public function translationKey(): ?string
-public function translationParameters(): array
-@return array<string, (scalar | null)>
-```
-
-## Nvl\Support\Ownership\Exceptions\OwnershipSchemaNotReady
-
-```text
-final class Nvl\Support\Ownership\Exceptions\OwnershipSchemaNotReady extends Nvl\Support\Ownership\Exceptions\OwnershipException
-public function __construct(string $message="The ownership installation is not ready."): mixed
-public function context(): array
-@return array<string, mixed>
-public function package(): string
-public function publicContext(): array
-@return array<string, mixed>
-public function responseCode(): ?string
-@return (string | null)
-public function responseHeaders(): array
-@return array<string, string>
-public function suggestedStatus(): int
-@return int
-public function translationKey(): ?string
-public function translationParameters(): array
-@return array<string, (scalar | null)>
+interface Nvl\Support\Ownership\Contracts\SoftOwnable
+public abstract function softOwner(): Illuminate\Database\Eloquent\Model|int|string|array|null
+@return (Model | int | string | list<(Model | int | string)> | null)
+resolved @return (Illuminate\Database\Eloquent\Model | int | string | list<(Illuminate\Database\Eloquent\Model | int | string)> | null)
 ```
 
 ## Nvl\Support\Ownership\Exceptions\OwnershipViolation
 
 ```text
-final class Nvl\Support\Ownership\Exceptions\OwnershipViolation extends Nvl\Support\Ownership\Exceptions\OwnershipException
-public function __construct(string $message="The resource is outside the admitted ownership context.", ?Throwable $previous=null): mixed
+final class Nvl\Support\Ownership\Exceptions\OwnershipViolation extends Nvl\Support\Exceptions\BusinessException
+public function __construct(string $message="You do not have access to this record.", int $suggestedStatus=403, ?Throwable $previous=null): mixed
 public function context(): array
 @return array<string, mixed>
 public function package(): string
@@ -1076,226 +885,35 @@ public function translationParameters(): array
 @return array<string, (scalar | null)>
 ```
 
-## Nvl\Support\Ownership\Services\OwnerSiteContext
+## Nvl\Support\Ownership\SoftOwnership
 
 ```text
-final class Nvl\Support\Ownership\Services\OwnerSiteContext
-public static function current(): ?Nvl\Support\Ownership\ValueObjects\VerifiedOwnerSiteContext
-public static function require(): Nvl\Support\Ownership\ValueObjects\VerifiedOwnerSiteContext
-```
-
-## Nvl\Support\Ownership\Services\OwnershipContextParticipants
-
-```text
-final class Nvl\Support\Ownership\Services\OwnershipContextParticipants
-public function register(string $participant): void
-@param class-string<OwnershipContextParticipant> $participant
-resolved @param class-string<Nvl\Support\Ownership\Contracts\OwnershipContextParticipant> $participant
-```
-
-## Nvl\Support\Ownership\Services\OwnershipResourceRegistry
-
-```text
-final class Nvl\Support\Ownership\Services\OwnershipResourceRegistry
-public function all(): array
-@return array<string, OwnershipResourceDefinition>
-resolved @return array<string, Nvl\Support\Ownership\ValueObjects\OwnershipResourceDefinition>
-public function forModel(Illuminate\Database\Eloquent\Model $model): Nvl\Support\Ownership\ValueObjects\OwnershipResourceDefinition
-public function freeze(): void
-public function get(string $key): Nvl\Support\Ownership\ValueObjects\OwnershipResourceDefinition
-public function register(Nvl\Support\Ownership\ValueObjects\OwnershipResourceDefinition $resource): void
-```
-
-## Nvl\Support\Ownership\Traits\CapturesOwnership
-
-```text
-trait Nvl\Support\Ownership\Traits\CapturesOwnership
-public final function ownershipJobEnvelope(): Nvl\Support\Ownership\ValueObjects\OwnershipJobEnvelope
-public final function ownershipLockKey(string $identity): string
-public final function uniqueId(): string
-```
-
-## Nvl\Support\Ownership\Traits\HasOwnership
-
-```text
-trait Nvl\Support\Ownership\Traits\HasOwnership
-public function delete(): mixed
-@return ($this is Pivot ? (bool | int | null) : (bool | null))
-resolved @return ($this is Illuminate\Database\Eloquent\Relations\Pivot ? (bool | int | null) : (bool | null))
-public function fresh(mixed $with=[]): ?static
-@param (array<array-key, mixed> | string) $with
-public function newQueryForRestoration(mixed $ids): Illuminate\Database\Eloquent\Builder
-@param (int | string | array<array-key, (int | string)>) $ids
-@return Builder<static>
-resolved @return Illuminate\Database\Eloquent\Builder<Nvl\Support\Ownership\Traits\HasOwnership>
-public static function ownershipDefinition(): Nvl\Support\Ownership\ValueObjects\OwnershipDefinition
-public function refresh(): static
-public function refreshForUpdate(): static
-public function save(array $options=[]): bool
-@param array<string, mixed> $options
-```
-
-## Nvl\Support\Ownership\Traits\ScopesOwnedBuilderWrites
-
-```text
-trait Nvl\Support\Ownership\Traits\ScopesOwnedBuilderWrites
-public function decrement(mixed $column, mixed $amount=1, array $extra=[]): int
-public function decrementEach(array $columns, array $extra=[]): int
-@param array<string, (float | int | numeric-string)> $columns
-@param array<string, mixed> $extra
-public function delete(): mixed
-@return mixed
-public function forceDelete(): mixed
-@return mixed
-public function increment(mixed $column, mixed $amount=1, array $extra=[]): int
-public function incrementEach(array $columns, array $extra=[]): int
-@param array<string, (float | int | numeric-string)> $columns
-@param array<string, mixed> $extra
-public function insert(array $values): bool
-@param array<array-key, mixed> $values
-public function insertGetId(array $values, ?string $sequence=null): int|string
-@param array<string, mixed> $values
-public function insertOrIgnore(array $values): int
-@param array<array-key, mixed> $values
-public function insertOrIgnoreReturning(array $values, array $returning=['*'], array|string|null $uniqueBy=null): mixed
-@param array<array-key, mixed> $values
-@param non-empty-array<non-empty-string> $returning
-@param (non-empty-array<non-empty-string> | non-empty-string | null) $uniqueBy
-@return mixed
-public function insertOrIgnoreUsing(array $columns, mixed $query): int
-@param array<array-key, string> $columns
-@param (Closure | Builder<*> | QueryBuilder | string) $query
-resolved @param (Closure | Illuminate\Database\Eloquent\Builder<*> | Illuminate\Database\Query\Builder | string) $query
-public function insertUsing(array $columns, mixed $query): int
-@param array<array-key, string> $columns
-@param (Closure | Builder<*> | QueryBuilder | string) $query
-resolved @param (Closure | Illuminate\Database\Eloquent\Builder<*> | Illuminate\Database\Query\Builder | string) $query
-public function touch(mixed $column=null): int|false
-@param (array<array-key, string> | string | null) $column
-public function update(array $values): int
-public function updateFrom(array $values): int
-@param array<string, mixed> $values
-public function updateOrInsert(array $attributes, array|callable $values=[]): bool
-@param array<string, mixed> $attributes
-@param (array<string, mixed> | Closure(bool): array<string, mixed>) $values
-public function upsert(array $values, mixed $uniqueBy, mixed $update=null): int
-@param array<array-key, mixed> $values
-@param (array<array-key, string> | string) $uniqueBy
-@param (array<array-key, mixed> | null) $update
-```
-
-## Nvl\Support\Ownership\ValueObjects\OwnerReference
-
-```text
-final readonly class Nvl\Support\Ownership\ValueObjects\OwnerReference
-public function __construct(string $type, string $storage, string $keyType, string $key, int $version=1): mixed
-public static function fromArray(array $payload): self
-@param array<array-key, mixed> $payload
-public static function fromJson(string $payload): self
-public function scopeKey(): string
-public function toArray(): array
-@return array{version: int, type: string, storage: string, keyType: string, key: string}
-public readonly string $key
-public readonly string $keyType
-public readonly string $storage
-public readonly string $type
-public readonly int $version
-```
-
-## Nvl\Support\Ownership\ValueObjects\OwnershipDefinition
-
-```text
-final readonly class Nvl\Support\Ownership\ValueObjects\OwnershipDefinition
-public static function column(string $owner, string $foreignKey): self
-public static function inherited(string $relation): self
-public static function pivot(string $owner, string $table, string $resourceKey, string $ownerKey): self
-public static function unscoped(): self
-public readonly ?string $foreignKey
-public readonly ?string $owner
-@param (class-string<Model> | null) $owner
-resolved @param (class-string<Illuminate\Database\Eloquent\Model> | null) $owner
-public readonly ?string $ownerKey
-public readonly ?string $relation
-public readonly ?string $resourceKey
-public readonly string $strategy
-public readonly ?string $table
-```
-
-## Nvl\Support\Ownership\ValueObjects\OwnershipJobEnvelope
-
-```text
-final readonly class Nvl\Support\Ownership\ValueObjects\OwnershipJobEnvelope
-public static function capture(Nvl\Support\Ownership\Contracts\OwnershipContext $context): self
-public function context(): Nvl\Support\Ownership\ValueObjects\OwnershipSnapshot
-public static function fromArray(array $data): self
-@param array<array-key, mixed> $data
-public static function fromSnapshot(Nvl\Support\Ownership\ValueObjects\OwnershipSnapshot $snapshot): self
-public function key(string $identity): string
-public function toArray(): array
-@return Wire
-resolved @return array{version: (1 | 2), mode: string, owner: (array{version: int, type: string, storage: string, keyType: string, key: string} | null), principal: (array{kind: ('actor' | 'system'), type: string, id: string} | null), operation: (string | null), generations: array<string, string>}
-public readonly array $data
-@param Wire $data
-resolved @param array{version: (1 | 2), mode: string, owner: (array{version: int, type: string, storage: string, keyType: string, key: string} | null), principal: (array{kind: ('actor' | 'system'), type: string, id: string} | null), operation: (string | null), generations: array<string, string>} $data
-```
-
-## Nvl\Support\Ownership\ValueObjects\OwnershipResourceDefinition
-
-```text
-final readonly class Nvl\Support\Ownership\ValueObjects\OwnershipResourceDefinition
-public function __construct(string $key, string $family, string $model, Nvl\Support\Ownership\ValueObjects\OwnershipDefinition $ownership, ?string $parentResource=null, bool $allowsCentral=false, bool $requiresPartition=true, array $parentResources=[], array $immutableFields=[]): mixed
-@param class-string<Model> $model
-resolved @param class-string<Illuminate\Database\Eloquent\Model> $model
-@param array<array-key, string> $parentResources
-@param list<string> $immutableFields
-public function parents(): array
-@return list<string>
-public readonly bool $allowsCentral
-public readonly string $family
-public readonly array $immutableFields
-@param list<string> $immutableFields
-public readonly string $key
-public readonly string $model
-@param class-string<Model> $model
-resolved @param class-string<Illuminate\Database\Eloquent\Model> $model
-public readonly Nvl\Support\Ownership\ValueObjects\OwnershipDefinition $ownership
-public readonly ?string $parentResource
-public readonly array $parentResources
-@var list<string>
-public readonly bool $requiresPartition
-```
-
-## Nvl\Support\Ownership\ValueObjects\OwnershipSnapshot
-
-```text
-final readonly class Nvl\Support\Ownership\ValueObjects\OwnershipSnapshot
-public function __construct(Nvl\Support\Ownership\Enums\OwnershipContextMode $mode, ?Nvl\Support\Ownership\ValueObjects\OwnerReference $owner=null, ?array $principal=null, ?string $operation=null, array $generations=[], ?Nvl\Support\Ownership\ValueObjects\VerifiedOwnerSiteContext $publicSite=null): mixed
-@param (array{kind: ('actor' | 'system' | 'public'), type: string, id: string} | null) $principal
-@param array<string, string> $generations
-public readonly array $generations
-@param array<string, string> $generations
-public readonly Nvl\Support\Ownership\Enums\OwnershipContextMode $mode
-public readonly ?string $operation
-public readonly ?Nvl\Support\Ownership\ValueObjects\OwnerReference $owner
-public readonly ?array $principal
-@param (array{kind: ('actor' | 'system' | 'public'), type: string, id: string} | null) $principal
-public readonly ?Nvl\Support\Ownership\ValueObjects\VerifiedOwnerSiteContext $publicSite
-```
-
-## Nvl\Support\Ownership\ValueObjects\VerifiedOwnerSiteContext
-
-```text
-final readonly class Nvl\Support\Ownership\ValueObjects\VerifiedOwnerSiteContext
-public function __construct(Nvl\Support\Ownership\ValueObjects\OwnerReference $owner, string $site, string $canonicalOrigin, array $resources, array $writableResources=[]): mixed
-@param array<array-key, mixed> $resources
-@param array<array-key, mixed> $writableResources
-public readonly string $canonicalOrigin
-public readonly Nvl\Support\Ownership\ValueObjects\OwnerReference $owner
-public readonly array $resources
-@var list<string>
-public readonly string $site
-public readonly array $writableResources
-@var list<string>
+final class Nvl\Support\Ownership\SoftOwnership implements Nvl\Support\Ownership\Contracts\OwnershipGate
+public function __construct(?Illuminate\Contracts\Auth\Access\Gate $gate=null): mixed
+public function allows(Illuminate\Contracts\Auth\Authenticatable $actor, Illuminate\Database\Eloquent\Model $record, string $ability="view"): bool
+public function authorize(Illuminate\Contracts\Auth\Authenticatable $actor, Illuminate\Database\Eloquent\Model $record, string $ability="view", ?Nvl\Support\Ownership\Contracts\OwnershipGate $gate=null): Illuminate\Database\Eloquent\Model
+@template TModel of Model
+resolved @template TModel of Illuminate\Database\Eloquent\Model
+@param TModel $record
+@return TModel
+template Nvl\Support\Ownership\SoftOwnership::TModel of Illuminate\Database\Eloquent\Model
+public function authorizeMany(Illuminate\Contracts\Auth\Authenticatable $actor, iterable $records, string $ability="view", ?Nvl\Support\Ownership\Contracts\OwnershipGate $gate=null): void
+@param iterable<Model> $records
+resolved @param iterable<Illuminate\Database\Eloquent\Model> $records
+public function filter(Illuminate\Contracts\Auth\Authenticatable $actor, iterable $records, string $ability="view", ?Nvl\Support\Ownership\Contracts\OwnershipGate $gate=null): array
+@template TModel of Model
+resolved @template TModel of Illuminate\Database\Eloquent\Model
+@param iterable<TModel> $records
+@return list<TModel>
+template Nvl\Support\Ownership\SoftOwnership::TModel of Illuminate\Database\Eloquent\Model
+public function owns(Illuminate\Contracts\Auth\Authenticatable $actor, Illuminate\Database\Eloquent\Model $record): bool
+public function resolveUsing(string $modelClass, Closure $resolver): void
+@template TModel of Model
+resolved @template TModel of Illuminate\Database\Eloquent\Model
+@param class-string<TModel> $modelClass
+@param Closure(TModel, Authenticatable, string): bool $resolver
+resolved @param Closure(TModel, Illuminate\Contracts\Auth\Authenticatable, string): bool $resolver
+template Nvl\Support\Ownership\SoftOwnership::TModel of Illuminate\Database\Eloquent\Model
 ```
 
 ## Nvl\Support\Testing\FakeCall

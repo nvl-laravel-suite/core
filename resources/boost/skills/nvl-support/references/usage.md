@@ -1,6 +1,6 @@
 # Core consumer recipes
 
-Core publishes the `Nvl\Support` namespace from `nvl/core`. It has no Eloquent domain models; its only migration is the opt-in adoption run store. It boots safe defaults without Auth, Ownership, Data/TypeScript tooling or an HTTP layer. See [installation](installation.md) for real resource tags and [API](api.md) for full signatures.
+Core publishes the `Nvl\Support` namespace from `nvl/core`. It has no Eloquent domain models; its only migration is the opt-in adoption run store. It boots safe defaults without Auth, Data/TypeScript tooling or an HTTP layer. See [installation](installation.md) for real resource tags and [API](api.md) for full signatures.
 
 ## Select the capability
 
@@ -14,8 +14,7 @@ Core publishes the `Nvl\Support` namespace from `nvl/core`. It has no Eloquent d
 | Inspect required host adapters | `Nvl\Support\Bindings\RequiredBindings` | Bind actual policy/provider implementations before using enabled features |
 | Present safe domain failures | `Nvl\Support\Exceptions\BusinessException`, package exception contracts | HTTP/CLI response formatting and status handling |
 | Deliver immutable facts after commit | `Nvl\Support\Events\DomainEventDispatcher` | Actual writer connection, event data and listener behavior |
-| Declare ownership capability | `Nvl\Support\Ownership\Contracts\Ownable`, `Traits\HasOwnership`, resource registry and boundary/writer/context ports | Exact schema and optional enforcing runtime |
-| Capture admitted worker context | `OwnershipQueuedJob`, `CapturesOwnership`, `OwnershipJobEnvelope` in the Support Ownership namespace | Capture during production; native Ownership must re-admit it in the worker |
+| Validate soft record ownership | `Nvl\Support\Ownership\SoftOwnership`, `Contracts\SoftOwnable`, `Contracts\OwnershipGate`, `Exceptions\OwnershipViolation` | Explicit fetch/mutation checks without global scopes or queue interceptors |
 | Run a reviewed package adoption | `nvl:adopt`, `Nvl\Support\Adoption\AdoptionRegistry`, `AdoptionAdapter`, `AdoptionGate` | Migrated destination connection, stopped writers, reviewed fingerprint and the host switch after activation |
 
 ## Identity registration is not ownership
@@ -109,8 +108,33 @@ The run store is opt-in: enable `nvl-core.adoption.migrations.enabled` or publis
 
 Custom adapters implement `assertCheckpoint($step, $cursor, $processed)`: resume calls it under the run lock for each stored checkpoint, completed ones included, and it must throw unless the mapped output of the source rows at or before the cursor (`AdoptionStep::through()`) is still staged, child rows included. The default fails closed. An adapter that locks in `aroundBatch()` takes the same lock in `aroundVerification()`, which wraps verify's and activate's run-locked transaction.
 
-## Optional Ownership and verification
+## Lightweight soft ownership and verification
 
-Core's unowned ports support only canonical storage that has not been protected/adopted. Registering an alias alone does not enable isolation. Once storage declares or retains durable ownership, missing `nvl/ownership` must deny protected work. Use native Ownership admission, schema review and adoption for enforcing owner boundaries; do not fake readiness or substitute permissive no-ops.
+For explicit, opt-in record ownership checks without global scopes, database triggers or queue interceptors, implement `SoftOwnable` on host models and authorize fetched records through `SoftOwnership` (bound to `OwnershipGate` by default):
 
-Test your policy adapter, model identity registration, explicit locale selection, null/omission behavior and outer commit/rollback on the actual connection. A consumer should boot without optional packages and reject explicitly requested unavailable capabilities. Use ordinary Laravel discovery/config-cache checks and the owning package's focused tests; Core adds no HTTP routes or schema/DTO-generation tooling.
+```php
+use Illuminate\Database\Eloquent\Model;
+use Nvl\Support\Ownership\Contracts\SoftOwnable;
+use Nvl\Support\Ownership\SoftOwnership;
+
+class Invoice extends Model implements SoftOwnable
+{
+    public function softOwner(): Model|int|string|array|null
+    {
+        return $this->user_id;
+    }
+}
+
+$ownership = app(SoftOwnership::class);
+$invoice = $ownership->authorize($actor, $invoice, 'update');
+$visible = $ownership->filter($actor, $invoices, 'view');
+```
+
+Resolution order in `SoftOwnership::allows($actor, $record, $ability)`:
+1. Custom resolver registered with `SoftOwnership::resolveUsing($modelClass, fn ($record, $actor, $ability): bool => ...)`.
+2. Registered Laravel Policy via `Gate::getPolicyFor($record)` when `SoftOwnership` is backed by Laravel's `Gate`.
+3. Direct owner check via `SoftOwnership::owns($actor, $record)` against `SoftOwnable::softOwner()` (accepting an owner `Model`, scalar identifier, a list of them, or `null`).
+
+`authorize()` and `authorizeMany()` fail closed with `Nvl\Support\Ownership\Exceptions\OwnershipViolation` (neutral 403 `BusinessException`) without leaking foreign record details. You may also pass a custom `OwnershipGate` implementation per call or bind your own `OwnershipGate` in the container.
+
+Test your policy adapter, model identity registration, explicit locale selection, soft-ownership checks, null/omission behavior and outer commit/rollback on the actual connection. A consumer should boot without optional packages and reject explicitly requested unavailable capabilities. Use ordinary Laravel discovery/config-cache checks and the owning package's focused tests; Core adds no HTTP routes or schema/DTO-generation tooling.

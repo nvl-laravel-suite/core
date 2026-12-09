@@ -5,6 +5,16 @@ All notable changes to `nvl/core` are documented here. Earlier Support history i
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-09
+
+### Breaking Changes
+
+- Remove the multi-tenant isolation ownership runtime ports (`HasOwnership`, `OwnershipScope`, `OwnedEloquentBuilder`, `PersistedOwnershipStorage`, `OwnershipBoundary`, `OwnershipWriter`, queue capture/quarantine, and `nvl:queue:retry`).
+
+### Added
+
+- Introduce lightweight opt-in soft-ownership helpers (`SoftOwnership`, `SoftOwnable`, `OwnershipGate`, `OwnershipViolation`) with zero global scopes, triggers, or queue interceptors.
+
 ## [7.4.1] - 2026-12-07
 
 ### Fixed
