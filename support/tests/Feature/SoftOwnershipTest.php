@@ -167,3 +167,60 @@ it('delegates to registered Laravel Policies and custom OwnershipGate implementa
         ->and(fn () => $ownership->authorize($actor, $record, 'view', $customGate))
         ->toThrow(OwnershipViolation::class);
 });
+
+it('rejects empty string or null scalar owner identifiers', function (): void {
+    $emptyActor = new class extends AuthenticatableUser
+    {
+        public function getAuthIdentifier(): mixed
+        {
+            return '';
+        }
+    };
+
+    $nullActor = new class extends AuthenticatableUser
+    {
+        public function getAuthIdentifier(): mixed
+        {
+            return null;
+        }
+    };
+
+    $emptyOwnerRecord = new class extends Model implements SoftOwnable
+    {
+        public function softOwner(): string
+        {
+            return '';
+        }
+    };
+
+    $validOwnerRecord = new class extends Model implements SoftOwnable
+    {
+        public function softOwner(): string
+        {
+            return '42';
+        }
+    };
+
+    $ownership = new SoftOwnership;
+
+    expect($ownership->owns($emptyActor, $emptyOwnerRecord))->toBeFalse()
+        ->and($ownership->owns($nullActor, $emptyOwnerRecord))->toBeFalse()
+        ->and($ownership->owns($emptyActor, $validOwnerRecord))->toBeFalse()
+        ->and($ownership->owns($nullActor, $validOwnerRecord))->toBeFalse();
+});
+
+it('prefers exact class resolvers over parent class resolvers regardless of registration order', function (): void {
+    $actor = new class extends AuthenticatableUser {};
+    $actor->id = 7;
+
+    $parent = new AuthenticatableUser;
+    $child = new class extends AuthenticatableUser {};
+
+    $ownership = new SoftOwnership;
+    // Register parent resolver BEFORE child resolver.
+    $ownership->resolveUsing(AuthenticatableUser::class, static fn (): bool => false);
+    $ownership->resolveUsing($child::class, static fn (): bool => true);
+
+    expect($ownership->allows($actor, $parent, 'view'))->toBeFalse()
+        ->and($ownership->allows($actor, $child, 'view'))->toBeTrue();
+});

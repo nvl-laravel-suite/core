@@ -67,6 +67,10 @@ final class SoftOwnership implements OwnershipGate
     /** Determine whether the actor may perform the given ability on the record. */
     public function allows(Authenticatable $actor, Model $record, string $ability = 'view'): bool
     {
+        if (isset($this->resolvers[$record::class])) {
+            return ($this->resolvers[$record::class])($record, $actor, $ability);
+        }
+
         foreach ($this->resolvers as $modelClass => $resolver) {
             if ($record instanceof $modelClass) {
                 return $resolver($record, $actor, $ability);
@@ -143,6 +147,10 @@ final class SoftOwnership implements OwnershipGate
         $actorId = $actor->getAuthIdentifier();
 
         if (! is_int($actorId) && ! is_string($actorId)) {
+            return false;
+        }
+
+        if ($actorId === '' || $owner === '') {
             return false;
         }
 

@@ -1,6 +1,6 @@
 # NVL Core
 
-Native Laravel support contracts, configuration, model identity, locale services and optional Ownership ports. Requires PHP 8.4 and Laravel 13 (minimum 13.30).
+Native Laravel support contracts, configuration, model identity, locale services and lightweight opt-in soft-ownership helpers. Requires PHP 8.4 and Laravel 13 (minimum 13.30).
 
 Core auto-discovers `SupportServiceProvider` and the deferred `LocaleServiceProvider`. It supplies safe unowned defaults without activating domain packages, routes, Data, TypeScript, consumer-policy analysis or the retired Tenancy bridge. Consumers own inputs, Actions, transport adapters, resources and frontend types.
 
@@ -8,7 +8,7 @@ Register application owner models in `nvl-core.owners`. Identity registration do
 
 `SystemActor` implements Laravel's `Authorizable` ability contract for compatible global Gate hooks, including optional permission integrations. Its `can` method evaluates the Gate for that explicit enum; it supplies no login identity or default grant and does not implement `Authenticatable`. Host hooks used by native background operations must accept the actual actor type rather than assume an application User model.
 
-Native Ownership declarations, model guards, queue envelopes and committed-event dispatch remain available. Owned or previously adopted storage fails closed when its enforcing runtime is absent. Install `nvl/ownership` for enabled isolation and recovery. Core registers `nvl:queue:retry <failed-job-id>` itself: it requeues a captured or quarantined failed job with reset payload attempt counters, without restoring its command, whether or not `nvl/ownership` is installed; native `queue:retry` is refused for such records.
+Core provides lightweight, opt-in soft record ownership via `Nvl\Support\Ownership\SoftOwnership`, `SoftOwnable`, `OwnershipGate` and `OwnershipViolation`. It installs no global Eloquent scopes, database triggers, queue interceptors or quarantine commands; multi-tenant `nvl/ownership`, queue capture/quarantine and `nvl:queue:retry` were removed in family 8. Validate fetched records explicitly at host or service boundaries through `SoftOwnership` (or your own `OwnershipGate` / Laravel Policies).
 
 Core preserves host bindings and Laravel bus/batch behavior. `DomainEventDispatcher` publishes on the actual source connection's outer commit; rollback discards publication. Local callbacks are not a durable outbox. See [event delivery](docs/events.md).
 

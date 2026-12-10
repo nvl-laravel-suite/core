@@ -214,22 +214,6 @@ it('reports only effective infrastructure names and preserves an explicit sync q
         ->and($checks['configuration.queue.name']['message'])->toContain('[shared-work]');
 });
 
-it('diagnoses disabled native quarantine persistence without opening a connection', function (mixed $driver): void {
-    config(['queue.failed.driver' => $driver, 'database.default' => 'unavailable']);
-    expect(Artisan::call('nvl:doctor', ['--strict' => true, '--format' => 'json']))->toBe(1);
-    $checks = array_column(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks'], null, 'key');
-    expect($checks['queue.quarantine.persistence'])->toMatchArray(['severity' => 'warning', 'result' => 'fail'])
-        ->and($checks['queue.quarantine.persistence']['message'])->toContain('deleted safely', 'raw retry');
-})->with(['native null' => null, 'null driver' => 'null']);
-
-it('reports an unavailable native failed-job store for an asynchronous queue', function (): void {
-    config(['nvl-core.queue.connection' => 'database', 'queue.failed.driver' => 'database-uuids', 'queue.failed.table' => 'missing_native_failed_jobs']);
-    expect(Artisan::call('nvl:doctor', ['--format' => 'json']))->toBe(1);
-    $checks = array_column(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks'], null, 'key');
-    expect($checks['queue.quarantine.persistence'])->toMatchArray(['severity' => 'error', 'result' => 'fail'])
-        ->and($checks['queue.quarantine.persistence']['message'])->toContain('missing_native_failed_jobs');
-});
-
 it('keeps legacy boolean and structured report decisions authoritative', function (): void {
     $checks = PackageDoctorContributor::booleanChecks(['ready' => true, 'missing' => false], 'nvl:fixture:doctor');
     expect($checks[0]->fails(true))->toBeFalse()
@@ -271,15 +255,10 @@ it('ignores retired diagnostic declarations and still reports native name collis
         ->and($checks['globals.host.conflict']['severity'])->toBe('warning');
 });
 
-it('reports unsupported database selection and malformed native failed-job destinations', function (): void {
-    config(['database.connections.unsupported' => ['driver' => 'sqlsrv'], 'nvl-core.connection' => 'unsupported',
-        'nvl-core.queue.connection' => 'database', 'queue.failed.database' => [], 'queue.failed.table' => '']);
+it('reports unsupported database selection without emitting retired queue quarantine diagnostics', function (): void {
+    config(['database.connections.unsupported' => ['driver' => 'sqlsrv'], 'nvl-core.connection' => 'unsupported']);
     Artisan::call('nvl:doctor', ['--format' => 'json']);
     $checks = array_column(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks'], null, 'key');
     expect($checks['database.platform']['message'])->toContain('SQL Server is unsupported')
-        ->and($checks['queue.quarantine.persistence']['message'])->toContain('must be configured');
-    config(['queue.failed.driver' => 'dynamodb']);
-    Artisan::call('nvl:doctor', ['--format' => 'json']);
-    expect(array_column(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks'], 'key'))
-        ->not->toContain('queue.quarantine.persistence');
+        ->and($checks)->not->toHaveKey('queue.quarantine.persistence');
 });

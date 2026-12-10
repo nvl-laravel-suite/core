@@ -1,6 +1,6 @@
 # NVL Support
 
-Support ships inside `nvl/core`; it is not a separate Composer package. Read the [Core overview](../README.md) for native contracts, configuration, owner identity, locale services and optional Ownership ports.
+Support ships inside `nvl/core`; it is not a separate Composer package. Read the [Core overview](../README.md) for native contracts, configuration, owner identity, locale services and lightweight opt-in soft-ownership helpers.
 
 Core preserves host bindings and native Laravel bus/batch behavior. Consumers own inputs, Actions, transport adapters, resources and frontend types. The retired Data, Tenancy bridge and consumer analyzer are not runtime integrations.
 

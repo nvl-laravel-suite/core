@@ -66,7 +66,7 @@ $plan = app(ConfigPublisher::class)->publish(['nvl/core'], dryRun: true);
 $report = app(ConfigPublisher::class)->publish(['nvl/core']);
 ```
 
-It uses metadata contributed by already loaded providers, preserves existing files unless force is explicitly selected and reports required bindings. It does not discover/enable other packages, register policies, migrate data or adopt ownership. `RequiredBindings::inspect()` reports missing configured capabilities; an actual operation still enforces its own requirements. Core does not supply a generic install or doctor command.
+It uses metadata contributed by already loaded providers, preserves existing files unless force is explicitly selected and reports required bindings. It does not discover/enable other packages, register policies, migrate data or adopt ownership. `RequiredBindings::inspect()` reports missing configured capabilities; an actual operation still enforces its own requirements. Core's auto-discovered providers remain passive; if you want the combined `nvl:install` and `nvl:doctor` console commands, explicitly register `Nvl\Support\Providers\DoctorServiceProvider` in `bootstrap/providers.php`.
 
 ## Safe errors and after-commit facts
 
@@ -131,9 +131,11 @@ $visible = $ownership->filter($actor, $invoices, 'view');
 ```
 
 Resolution order in `SoftOwnership::allows($actor, $record, $ability)`:
-1. Custom resolver registered with `SoftOwnership::resolveUsing($modelClass, fn ($record, $actor, $ability): bool => ...)`.
+1. Custom resolver registered with `SoftOwnership::resolveUsing($modelClass, fn ($record, $actor, $ability): bool => ...)` (exact class match takes precedence over parent class `instanceof` resolvers).
 2. Registered Laravel Policy via `Gate::getPolicyFor($record)` when `SoftOwnership` is backed by Laravel's `Gate`.
 3. Direct owner check via `SoftOwnership::owns($actor, $record)` against `SoftOwnable::softOwner()` (accepting an owner `Model`, scalar identifier, a list of them, or `null`).
+
+Scalar ID warning: `SoftOwnership` compares scalar owner IDs against `$actor->getAuthIdentifier()` as strings (rejecting empty strings and `null`). If your application authenticates multiple `Authenticatable` classes (for example `Admin` and `Customer`) whose primary keys can collide (such as integer ID `1` in both tables), return the owner `Model` instance from `softOwner()` (matched via `$actor->is($owner)`), or register a custom resolver / Laravel Policy that verifies the actor's concrete type.
 
 `authorize()` and `authorizeMany()` fail closed with `Nvl\Support\Ownership\Exceptions\OwnershipViolation` (neutral 403 `BusinessException`) without leaking foreign record details. You may also pass a custom `OwnershipGate` implementation per call or bind your own `OwnershipGate` in the container.
 

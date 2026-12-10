@@ -39,7 +39,7 @@ final readonly class CoreDoctor
      */
     public function inspect(): array
     {
-        $checks = [...$this->infrastructureChecks(), ...$this->databasePlatformChecks(), ...$this->searchChecks(), ...$this->queuePersistenceChecks()];
+        $checks = [...$this->infrastructureChecks(), ...$this->databasePlatformChecks(), ...$this->searchChecks()];
         try {
             $checks = [...$checks, ...$this->globalNames->diagnostics()];
         } catch (Throwable $exception) {
@@ -140,35 +140,5 @@ final readonly class CoreDoctor
         } catch (Throwable $exception) {
             return [new DoctorCheck('search.postgres_collation', 'error', false, $exception->getMessage())];
         }
-    }
-
-    /** @return list<DoctorCheck> Explicit diagnostics for raw rejected-envelope persistence */
-    private function queuePersistenceChecks(): array
-    {
-        $driver = $this->config->get('queue.failed.driver', 'database-uuids');
-        if ($driver === null || $driver === 'null') {
-            return [new DoctorCheck('queue.quarantine.persistence', 'warning', false,
-                'Native failed-job persistence is disabled. Rejected NVL queue envelopes are deleted safely but cannot be retained for raw retry; configure a persistent queue.failed driver.')];
-        }
-        if (! in_array($driver, ['database', 'database-uuids'], true)) {
-            return [];
-        }
-        try {
-            if (PackageOptions::queueConnection('core') === 'sync') {
-                return [];
-            }
-            $connection = $this->config->get('queue.failed.database') ?? $this->config->get('database.default');
-            $table = $this->config->get('queue.failed.table', 'failed_jobs');
-            if (! is_string($connection) || ! is_string($table) || $table === '') {
-                throw new InvalidArgumentException('Native failed-job database and table must be configured.');
-            }
-            if (! $this->database->connection($connection)->getSchemaBuilder()->hasTable($table)) {
-                throw new InvalidArgumentException("Native failed-job table [{$connection}.{$table}] is unavailable.");
-            }
-        } catch (Throwable $exception) {
-            return [new DoctorCheck('queue.quarantine.persistence', 'error', false, $exception->getMessage())];
-        }
-
-        return [];
     }
 }
