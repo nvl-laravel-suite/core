@@ -46,6 +46,11 @@ final readonly class OwnerIdentity
             throw new InvalidArgumentException('Batched reads require a native morph identity.');
         }
 
-        return new self($type, (string) $key, $owner::class, $owner->getConnectionName());
+        $normalized = OwnerIdentifier::normalize($key);
+        if ($normalized === null || trim($normalized) === '') {
+            throw new InvalidArgumentException('Batched reads require native scalar owner keys.');
+        }
+
+        return new self($type, $normalized, $owner::class, $owner->getConnectionName());
     }
 }

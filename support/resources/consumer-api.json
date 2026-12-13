@@ -212,6 +212,17 @@
             ],
             "constants": []
         },
+        "Nvl\\Support\\Auth\\ActorResolver": {
+            "kind": "class",
+            "file": "support/src/Auth/ActorResolver.php",
+            "methods": [
+                "__construct",
+                "resolve",
+                "resolveOrBackground"
+            ],
+            "properties": [],
+            "constants": []
+        },
         "Nvl\\Support\\Auth\\CanonicalActorResolver": {
             "kind": "class",
             "file": "support/src/Auth/CanonicalActorResolver.php",
@@ -661,6 +672,16 @@
                 "MAXIMUM_OWNERS"
             ]
         },
+        "Nvl\\Support\\Owners\\OwnerIdentifier": {
+            "kind": "class",
+            "file": "support/src/Owners/OwnerIdentifier.php",
+            "methods": [
+                "isUuid",
+                "normalize"
+            ],
+            "properties": [],
+            "constants": []
+        },
         "Nvl\\Support\\Owners\\OwnerIdentity": {
             "kind": "class",
             "file": "support/src/Owners/OwnerIdentity.php",
@@ -683,6 +704,16 @@
                 "get",
                 "jsonSerialize",
                 "order"
+            ],
+            "properties": [],
+            "constants": []
+        },
+        "Nvl\\Support\\Owners\\PolymorphicOrphanScanner": {
+            "kind": "class",
+            "file": "support/src/Owners/PolymorphicOrphanScanner.php",
+            "methods": [
+                "countOrphans",
+                "pruneOrphans"
             ],
             "properties": [],
             "constants": []
@@ -733,6 +764,60 @@
                 "filter",
                 "owns",
                 "resolveUsing"
+            ],
+            "properties": [],
+            "constants": []
+        },
+        "Nvl\\Support\\Relations\\StringBelongsTo": {
+            "kind": "class",
+            "file": "support/src/Relations/StringBelongsTo.php",
+            "methods": [
+                "getRelationExistenceQuery"
+            ],
+            "properties": [],
+            "constants": []
+        },
+        "Nvl\\Support\\Relations\\StringMorphMany": {
+            "kind": "class",
+            "file": "support/src/Relations/StringMorphMany.php",
+            "methods": [
+                "addConstraints",
+                "addEagerConstraints",
+                "getRelationExistenceQuery"
+            ],
+            "properties": [],
+            "constants": []
+        },
+        "Nvl\\Support\\Relations\\StringMorphOne": {
+            "kind": "class",
+            "file": "support/src/Relations/StringMorphOne.php",
+            "methods": [
+                "addConstraints",
+                "addEagerConstraints",
+                "getRelationExistenceQuery"
+            ],
+            "properties": [],
+            "constants": []
+        },
+        "Nvl\\Support\\Relations\\StringMorphTo": {
+            "kind": "class",
+            "file": "support/src/Relations/StringMorphTo.php",
+            "methods": [
+                "addConstraints",
+                "forModel",
+                "getRelationExistenceQuery"
+            ],
+            "properties": [],
+            "constants": []
+        },
+        "Nvl\\Support\\Relations\\TextColumnComparison": {
+            "kind": "class",
+            "file": "support/src/Relations/TextColumnComparison.php",
+            "methods": [
+                "getValue",
+                "whereColumnExact",
+                "whereExact",
+                "whereParentKeyMatchesText"
             ],
             "properties": [],
             "constants": []

@@ -12,7 +12,7 @@ use Nvl\Support\Doctor\DoctorRegistry;
  */
 final class DoctorCommand extends Command
 {
-    protected $signature = 'nvl:doctor {--strict : Treat warnings as failures} {--format=text : Output format: text or json}';
+    protected $signature = 'nvl:doctor {--strict : Treat warnings as failures} {--format=text : Output format: text or json} {--json : Output JSON (shorthand for --format=json)}';
 
     protected $description = 'Inspect loaded NVL packages without changing application state';
 
@@ -21,7 +21,7 @@ final class DoctorCommand extends Command
      */
     public function handle(DoctorRegistry $registry): int
     {
-        $format = $this->option('format');
+        $format = $this->option('json') ? 'json' : $this->option('format');
         if (! in_array($format, ['text', 'json'], true)) {
             $this->error('The --format option must be text or json.');
 

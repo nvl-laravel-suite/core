@@ -18,6 +18,7 @@ Search for the relevant fully qualified service or contract and read only its ma
 - `Nvl\Support\Adoption\AdoptionStep`
 - `Nvl\Support\Adoption\AdoptionStore`
 - `Nvl\Support\Adoption\AdoptionVerification`
+- `Nvl\Support\Auth\ActorResolver`
 - `Nvl\Support\Auth\CanonicalActorResolver`
 - `Nvl\Support\Bindings\RequiredBindingDefinition`
 - `Nvl\Support\Bindings\RequiredBindingStatus`
@@ -54,12 +55,19 @@ Search for the relevant fully qualified service or contract and read only its ma
 - `Nvl\Support\Models\ConfiguredModelResolver`
 - `Nvl\Support\OwnerRegistry`
 - `Nvl\Support\Owners\OwnerBatch`
+- `Nvl\Support\Owners\OwnerIdentifier`
 - `Nvl\Support\Owners\OwnerIdentity`
 - `Nvl\Support\Owners\OwnerResultMap`
+- `Nvl\Support\Owners\PolymorphicOrphanScanner`
 - `Nvl\Support\Ownership\Contracts\OwnershipGate`
 - `Nvl\Support\Ownership\Contracts\SoftOwnable`
 - `Nvl\Support\Ownership\Exceptions\OwnershipViolation`
 - `Nvl\Support\Ownership\SoftOwnership`
+- `Nvl\Support\Relations\StringBelongsTo`
+- `Nvl\Support\Relations\StringMorphMany`
+- `Nvl\Support\Relations\StringMorphOne`
+- `Nvl\Support\Relations\StringMorphTo`
+- `Nvl\Support\Relations\TextColumnComparison`
 - `Nvl\Support\Testing\FakeCall`
 - `Nvl\Support\Testing\FakeCalls`
 - `Nvl\Support\Testing\FakeExpectationFailed`
@@ -329,6 +337,18 @@ public readonly int $missing
 public readonly bool $passed
 public readonly array $problems
 @param list<string> $problems
+```
+
+## Nvl\Support\Auth\ActorResolver
+
+```text
+final readonly class Nvl\Support\Auth\ActorResolver
+public function __construct(Illuminate\Contracts\Auth\Factory $auth, array $guards=['sanctum', 'web', null]): mixed
+@param list<(string | null)> $guards
+public function resolve(?array $guards=null): ?Illuminate\Contracts\Auth\Authenticatable
+@param (list<(string | null)> | null) $guards
+public function resolveOrBackground(?array $guards=null, Nvl\Support\Enums\SystemActor $fallback=\Nvl\Support\Enums\SystemActor::Background): Illuminate\Contracts\Auth\Authenticatable|Nvl\Support\Enums\SystemActor
+@param (list<(string | null)> | null) $guards
 ```
 
 ## Nvl\Support\Auth\CanonicalActorResolver
@@ -816,6 +836,14 @@ public function owners(): array
 resolved @return list<Illuminate\Database\Eloquent\Model>
 ```
 
+## Nvl\Support\Owners\OwnerIdentifier
+
+```text
+final class Nvl\Support\Owners\OwnerIdentifier
+public static function isUuid(string $value): bool
+public static function normalize(mixed $identifier, string $label="Owner"): ?string
+```
+
 ## Nvl\Support\Owners\OwnerIdentity
 
 ```text
@@ -846,6 +874,27 @@ template Nvl\Support\Owners\OwnerResultMap::T of object
 public function jsonSerialize(): stdClass
 public function order(): array
 @return list<array{type: string, id: string}>
+```
+
+## Nvl\Support\Owners\PolymorphicOrphanScanner
+
+```text
+final class Nvl\Support\Owners\PolymorphicOrphanScanner
+public static function countOrphans(Illuminate\Database\Eloquent\Builder $query, string $typeColumn, string $idColumn, int $chunkSize=500, int $maxScan=50000): array
+@template TModel of Model
+resolved @template TModel of Illuminate\Database\Eloquent\Model
+@param Builder<TModel> $query
+resolved @param Illuminate\Database\Eloquent\Builder<TModel> $query
+@return array{orphans: int, scanned: int, truncated: bool, unknown_types: list<string>}
+template Nvl\Support\Owners\PolymorphicOrphanScanner::TModel of Illuminate\Database\Eloquent\Model
+public static function pruneOrphans(Illuminate\Database\Eloquent\Builder $query, string $typeColumn, string $idColumn, Closure $deleteChunk, bool $dryRun=false, int $chunkSize=500, ?int $limit=null): array
+@template TModel of Model
+resolved @template TModel of Illuminate\Database\Eloquent\Model
+@param Builder<TModel> $query
+resolved @param Illuminate\Database\Eloquent\Builder<TModel> $query
+@param Closure(list<(int | string)>): int $deleteChunk
+@return array{orphans: int, deleted: int, scanned: int, unknown_types: list<string>}
+template Nvl\Support\Owners\PolymorphicOrphanScanner::TModel of Illuminate\Database\Eloquent\Model
 ```
 
 ## Nvl\Support\Ownership\Contracts\OwnershipGate
@@ -914,6 +963,134 @@ resolved @template TModel of Illuminate\Database\Eloquent\Model
 @param Closure(TModel, Authenticatable, string): bool $resolver
 resolved @param Closure(TModel, Illuminate\Contracts\Auth\Authenticatable, string): bool $resolver
 template Nvl\Support\Ownership\SoftOwnership::TModel of Illuminate\Database\Eloquent\Model
+```
+
+## Nvl\Support\Relations\StringBelongsTo
+
+```text
+class Nvl\Support\Relations\StringBelongsTo extends Illuminate\Database\Eloquent\Relations\BelongsTo
+@template TRelatedModel of Model
+resolved @template TRelatedModel of Illuminate\Database\Eloquent\Model
+@template TDeclaringModel of Model
+resolved @template TDeclaringModel of Illuminate\Database\Eloquent\Model
+@extends BelongsTo<TRelatedModel, TDeclaringModel>
+resolved @extends Illuminate\Database\Eloquent\Relations\BelongsTo<TRelatedModel, TDeclaringModel>
+template Nvl\Support\Relations\StringBelongsTo::TDeclaringModel of Illuminate\Database\Eloquent\Model
+template Nvl\Support\Relations\StringBelongsTo::TRelatedModel of Illuminate\Database\Eloquent\Model
+public function getRelationExistenceQuery(Illuminate\Database\Eloquent\Builder $query, Illuminate\Database\Eloquent\Builder $parentQuery, mixed $columns=['*']): mixed
+@param Builder<TRelatedModel> $query
+resolved @param Illuminate\Database\Eloquent\Builder<TRelatedModel> $query
+@param Builder<TDeclaringModel> $parentQuery
+resolved @param Illuminate\Database\Eloquent\Builder<TDeclaringModel> $parentQuery
+@param (array<int, string> | string) $columns
+@return Builder<TRelatedModel>
+resolved @return Illuminate\Database\Eloquent\Builder<TRelatedModel>
+template Nvl\Support\Relations\StringBelongsTo::TDeclaringModel of Illuminate\Database\Eloquent\Model
+template Nvl\Support\Relations\StringBelongsTo::TRelatedModel of Illuminate\Database\Eloquent\Model
+```
+
+## Nvl\Support\Relations\StringMorphMany
+
+```text
+class Nvl\Support\Relations\StringMorphMany extends Illuminate\Database\Eloquent\Relations\MorphMany
+@template TRelatedModel of Model
+resolved @template TRelatedModel of Illuminate\Database\Eloquent\Model
+@template TDeclaringModel of Model
+resolved @template TDeclaringModel of Illuminate\Database\Eloquent\Model
+@extends MorphMany<TRelatedModel, TDeclaringModel>
+resolved @extends Illuminate\Database\Eloquent\Relations\MorphMany<TRelatedModel, TDeclaringModel>
+template Nvl\Support\Relations\StringMorphMany::TDeclaringModel of Illuminate\Database\Eloquent\Model
+template Nvl\Support\Relations\StringMorphMany::TRelatedModel of Illuminate\Database\Eloquent\Model
+public function addConstraints(): void
+public function addEagerConstraints(array $models): void
+@param array<int, TDeclaringModel> $models
+template Nvl\Support\Relations\StringMorphMany::TDeclaringModel of Illuminate\Database\Eloquent\Model
+public function getRelationExistenceQuery(Illuminate\Database\Eloquent\Builder $query, Illuminate\Database\Eloquent\Builder $parentQuery, mixed $columns=['*']): Illuminate\Database\Eloquent\Builder
+@param (array<int, string> | string) $columns
+@return Builder<TRelatedModel>
+resolved @return Illuminate\Database\Eloquent\Builder<TRelatedModel>
+template Nvl\Support\Relations\StringMorphMany::TRelatedModel of Illuminate\Database\Eloquent\Model
+```
+
+## Nvl\Support\Relations\StringMorphOne
+
+```text
+class Nvl\Support\Relations\StringMorphOne extends Illuminate\Database\Eloquent\Relations\MorphOne
+@template TRelatedModel of Model
+resolved @template TRelatedModel of Illuminate\Database\Eloquent\Model
+@template TDeclaringModel of Model
+resolved @template TDeclaringModel of Illuminate\Database\Eloquent\Model
+@extends MorphOne<TRelatedModel, TDeclaringModel>
+resolved @extends Illuminate\Database\Eloquent\Relations\MorphOne<TRelatedModel, TDeclaringModel>
+template Nvl\Support\Relations\StringMorphOne::TDeclaringModel of Illuminate\Database\Eloquent\Model
+template Nvl\Support\Relations\StringMorphOne::TRelatedModel of Illuminate\Database\Eloquent\Model
+public function addConstraints(): void
+public function addEagerConstraints(array $models): void
+@param array<int, TDeclaringModel> $models
+template Nvl\Support\Relations\StringMorphOne::TDeclaringModel of Illuminate\Database\Eloquent\Model
+public function getRelationExistenceQuery(Illuminate\Database\Eloquent\Builder $query, Illuminate\Database\Eloquent\Builder $parentQuery, mixed $columns=['*']): Illuminate\Database\Eloquent\Builder
+@param (array<int, string> | string) $columns
+@return Builder<TRelatedModel>
+resolved @return Illuminate\Database\Eloquent\Builder<TRelatedModel>
+template Nvl\Support\Relations\StringMorphOne::TRelatedModel of Illuminate\Database\Eloquent\Model
+```
+
+## Nvl\Support\Relations\StringMorphTo
+
+```text
+class Nvl\Support\Relations\StringMorphTo extends Illuminate\Database\Eloquent\Relations\MorphTo
+@template TRelatedModel of Model
+resolved @template TRelatedModel of Illuminate\Database\Eloquent\Model
+@template TDeclaringModel of Model
+resolved @template TDeclaringModel of Illuminate\Database\Eloquent\Model
+@extends MorphTo<TRelatedModel, TDeclaringModel>
+resolved @extends Illuminate\Database\Eloquent\Relations\MorphTo<TRelatedModel, TDeclaringModel>
+template Nvl\Support\Relations\StringMorphTo::TDeclaringModel of Illuminate\Database\Eloquent\Model
+template Nvl\Support\Relations\StringMorphTo::TRelatedModel of Illuminate\Database\Eloquent\Model
+public function addConstraints(): void
+public static function forModel(Illuminate\Database\Eloquent\Model $parent, string $foreignKey, string $morphType, string $relationName, ?string $ownerKey=null): self
+@template TParent of Model
+resolved @template TParent of Illuminate\Database\Eloquent\Model
+@param TParent $parent
+@return self<Model, TParent>
+resolved @return Nvl\Support\Relations\StringMorphTo<Illuminate\Database\Eloquent\Model, TParent>
+template Nvl\Support\Relations\StringMorphTo::TParent of Illuminate\Database\Eloquent\Model
+public function getRelationExistenceQuery(Illuminate\Database\Eloquent\Builder $query, Illuminate\Database\Eloquent\Builder $parentQuery, mixed $columns=['*']): Illuminate\Database\Eloquent\Builder
+@param (array<int, string> | string) $columns
+@return Builder<TRelatedModel>
+resolved @return Illuminate\Database\Eloquent\Builder<TRelatedModel>
+template Nvl\Support\Relations\StringMorphTo::TRelatedModel of Illuminate\Database\Eloquent\Model
+```
+
+## Nvl\Support\Relations\TextColumnComparison
+
+```text
+final readonly class Nvl\Support\Relations\TextColumnComparison implements Illuminate\Contracts\Database\Query\Expression
+public function getValue(Illuminate\Database\Grammar $grammar): string
+public static function whereColumnExact(Illuminate\Database\Eloquent\Builder $query, string $textColumn, string $parentKeyColumn): Illuminate\Database\Eloquent\Builder
+@template TModel of Model
+resolved @template TModel of Illuminate\Database\Eloquent\Model
+@param Builder<TModel> $query
+resolved @param Illuminate\Database\Eloquent\Builder<TModel> $query
+@return Builder<TModel>
+resolved @return Illuminate\Database\Eloquent\Builder<TModel>
+template Nvl\Support\Relations\TextColumnComparison::TModel of Illuminate\Database\Eloquent\Model
+public static function whereExact(Illuminate\Database\Eloquent\Builder $query, string $column, ?string $value): Illuminate\Database\Eloquent\Builder
+@template TModel of Model
+resolved @template TModel of Illuminate\Database\Eloquent\Model
+@param Builder<TModel> $query
+resolved @param Illuminate\Database\Eloquent\Builder<TModel> $query
+@return Builder<TModel>
+resolved @return Illuminate\Database\Eloquent\Builder<TModel>
+template Nvl\Support\Relations\TextColumnComparison::TModel of Illuminate\Database\Eloquent\Model
+public static function whereParentKeyMatchesText(Illuminate\Database\Eloquent\Builder $query, string $parentKeyColumn, string $textColumn): Illuminate\Database\Eloquent\Builder
+@template TModel of Model
+resolved @template TModel of Illuminate\Database\Eloquent\Model
+@param Builder<TModel> $query
+resolved @param Illuminate\Database\Eloquent\Builder<TModel> $query
+@return Builder<TModel>
+resolved @return Illuminate\Database\Eloquent\Builder<TModel>
+template Nvl\Support\Relations\TextColumnComparison::TModel of Illuminate\Database\Eloquent\Model
 ```
 
 ## Nvl\Support\Testing\FakeCall
