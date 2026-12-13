@@ -5,6 +5,14 @@ All notable changes to `nvl/core` are documented here. Earlier Support history i
 
 ## [Unreleased]
 
+## [8.2.0] - 2026-12-13
+
+<!-- NVL GENERATED CHANGES START -->
+### Changed
+
+- add capture suppression, wildcard event fallback, enum/date metadata normalization, and web-first ActorResolver
+<!-- NVL GENERATED CHANGES END -->
+
 ## [8.1.0] - 2026-12-13
 
 <!-- NVL GENERATED CHANGES START -->
