@@ -24,7 +24,7 @@ final readonly class ActorResolver
      */
     public function __construct(
         private AuthFactory $auth,
-        private array $guards = ['sanctum', 'web', null],
+        private array $guards = ['web', 'sanctum', null],
     ) {}
 
     /**

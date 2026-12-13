@@ -343,7 +343,7 @@ public readonly array $problems
 
 ```text
 final readonly class Nvl\Support\Auth\ActorResolver
-public function __construct(Illuminate\Contracts\Auth\Factory $auth, array $guards=['sanctum', 'web', null]): mixed
+public function __construct(Illuminate\Contracts\Auth\Factory $auth, array $guards=['web', 'sanctum', null]): mixed
 @param list<(string | null)> $guards
 public function resolve(?array $guards=null): ?Illuminate\Contracts\Auth\Authenticatable
 @param (list<(string | null)> | null) $guards
